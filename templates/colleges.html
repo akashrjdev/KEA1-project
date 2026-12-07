@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}KCET Engineering College Directory{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="results-banner card">
+            <div class="results-banner-main">
+                <div>
+                    <span class="eyebrow">Verified College Database</span>
+                    <h1>KCET Engineering Colleges ({{ colleges|length }})</h1>
+                    <p class="lead-sm">Browse colleges from your KCET dataset. Click any college to view its offered courses, contact details, website, and Google Maps location.</p>
+                </div>
+            </div>
+            <form method="GET" action="{{ url_for('colleges_directory') }}" class="filter-controls directory-filter">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Search college name, code (E001), or city..."
+                    aria-label="Search colleges"
+                >
+                <select name="district" aria-label="Filter by district">
+                    <option value="">All Districts</option>
+                    {% for d in districts %}
+                    <option value="{{ d }}" {% if d == selected_district %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                {% if search or selected_district %}
+                <a href="{{ url_for('colleges_directory') }}" class="btn btn-secondary">Reset</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="table-wrap card">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>College Name</th>
+                        <th>City / District</th>
+                        <th>Branches</th>
+                        <th>Website</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for col in colleges %}
+                    <tr>
+                        <td data-label="Code"><span class="code-pill">{{ col.college_code }}</span></td>
+                        <td data-label="College Name">
+                            <a href="{{ url_for('college_detail', college_code=col.college_code) }}" class="college-link">
+                                {{ col.college_name }}
+                            </a>
+                        </td>
+                        <td data-label="City / District">
+                            <div>{{ col.city or '—' }}</div>
+                            {% if col.district %}
+                            <div class="cell-sub">{{ col.district }} Dist.</div>
+                            {% endif %}
+                        </td>
+                        <td data-label="Branches">{{ col.branch_count }}</td>
+                        <td data-label="Website">
+                            {% if col.official_website and (col.official_website.startswith('https://') or col.official_website.startswith('http://')) %}
+                            <a href="{{ col.official_website }}" target="_blank" rel="noopener noreferrer" class="inline-link">Website &nearr;</a>
+                            {% else %}
+                            <span class="muted-text">Official website not verified</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

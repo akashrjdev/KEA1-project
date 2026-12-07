@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ details.college.college_code }} - {{ details.college.college_name }} | KCET Predictor{% endblock %}
+
+{% block content %}
+{% set col = details.college %}
+<section class="page-section">
+    <div class="container">
+        <div class="breadcrumb">
+            {% if student_rank and selected_course and selected_category %}
+            <a href="{{ url_for('predict', kcet_rank=student_rank, category=selected_category, course_name=selected_course) }}">&larr; Back to Prediction Results</a>
+            {% else %}
+            <a href="{{ url_for('colleges_directory') }}">&larr; Back to College Directory</a>
+            {% endif %}
+        </div>
+
+        <div class="detail-header card">
+            <div class="detail-title-row">
+                <div>
+                    <span class="code-pill code-pill-lg">KCET Code: {{ col.college_code }}</span>
+                    <h1>{{ col.college_name }}</h1>
+                    <p class="detail-subtitle">
+                        {% if col.city %}{{ col.city }}{% endif %}{% if col.city and col.district %}, {% endif %}{% if col.district %}{{ col.district }} District{% endif %}, Karnataka
+                    </p>
+                </div>
+                <div class="detail-actions">
+                    {% set valid_website = col.official_website and (col.official_website.startswith('https://') or col.official_website.startswith('http://')) %}
+                    {% if valid_website %}
+                    <a href="{{ col.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                        Visit Official Website &nearr;
+                    </a>
+                    {% endif %}
+                    <a href="{{ col.maps_direct_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                        Open in Google Maps &nearr;
+                    </a>
+                </div>
+            </div>
+
+            {% if details.selected_prediction %}
+            {% set sp = details.selected_prediction %}
+            <div class="selected-branch-banner">
+                <div class="sb-item">
+                    <span class="sb-label">Selected Course / Branch</span>
+                    <span class="sb-val">{{ sp.course_name }}</span>
+                </div>
+                <div class="sb-item">
+                    <span class="sb-label">Category</span>
+                    <span class="sb-val">{{ sp.category }}</span>
+                </div>
+                <div class="sb-item">
+                    <span class="sb-label">Model Predicted Cutoff (RF)</span>
+                    <span class="sb-val rank-pred">{{ "{:,.0f}".format(sp.predicted_cutoff) }}</span>
+                </div>
+                <div class="sb-item">
+                    <span class="sb-label">Actual Historical Cutoff</span>
+                    <span class="sb-val rank-actual">
+                        {% if sp.actual_cutoff is not none %}
+                            {{ "{:,.0f}".format(sp.actual_cutoff) }}
+                        {% else %}
+                            Not listed in dataset
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-grid">
+            <div class="card info-card">
+                <h2>College Information</h2>
+                <dl class="info-list">
+                    <div class="info-row">
+                        <dt>1. College Name</dt>
+                        <dd>{{ col.college_name }}</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>2. KCET College Code</dt>
+                        <dd><strong>{{ col.college_code }}</strong></dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>3. Course / Engineering Branch</dt>
+                        <dd>
+                            {% if selected_course %}
+                                <strong>{{ selected_course }}</strong>
+                                <span class="cell-sub">(Offers {{ details.offered_courses|length }} branch{{ 'es' if details.offered_courses|length != 1 else '' }} total — listed below)</span>
+                            {% else %}
+                                Offers {{ details.offered_courses|length }} Engineering Branch{{ 'es' if details.offered_courses|length != 1 else '' }} (see table below)
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>4. College Location</dt>
+                        <dd>{{ col.location or 'Not available' }}</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>5. City</dt>
+                        <dd>{{ col.city or 'Not available' }}</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>6. District</dt>
+                        <dd>{{ col.district or 'Not verified' }}</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>7. Complete College Address</dt>
+                        <dd>{{ col.address or col.raw_college_name }}</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>8. College Contact Number</dt>
+                        <dd>
+                            {% if col.contact_number %}
+                                <a href="tel:{{ col.contact_number.split(',')[0].split('/')[0].strip() }}" class="inline-link">{{ col.contact_number }}</a>
+                            {% else %}
+                                <span class="muted-text">Not verified</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>9. Official College Website</dt>
+                        <dd>
+                            {% if valid_website %}
+                                <a href="{{ col.official_website }}" target="_blank" rel="noopener noreferrer" class="inline-link">{{ col.official_website }} &nearr;</a>
+                            {% else %}
+                                <span class="muted-text">Official website not verified</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>10. Google Maps Location</dt>
+                        <dd>
+                            <a href="{{ col.maps_direct_url }}" target="_blank" rel="noopener noreferrer" class="inline-link">View Pin Marker on Google Maps &nearr;</a>
+                        </dd>
+                    </div>
+                </dl>
+                {% if col.verification_source %}
+                <p class="source-note">Directory metadata verified via official source: <strong>{{ col.verification_source }}</strong></p>
+                {% endif %}
+            </div>
+
+            <div class="card map-card">
+                <div class="map-header">
+                    <h2>Google Maps Location</h2>
+                    <a href="{{ col.maps_direct_url }}" target="_blank" rel="noopener noreferrer" class="inline-link">Open Full Map &nearr;</a>
+                </div>
+                <p class="map-caption">Showing location marker for <strong>{{ col.college_name }}</strong></p>
+                <div class="map-frame-wrap">
+                    <iframe
+                        title="Google Maps location for {{ col.college_name }}"
+                        src="{{ col.maps_embed_url }}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+            </div>
+        </div>
+
+        <div class="card branches-card">
+            <div class="branches-header">
+                <div>
+                    <h2>Courses Offered &amp; Cutoffs ({{ details.eval_category }})</h2>
+                    <p>Showing Random Forest predicted cutoffs alongside actual KCET historical cutoffs for category <strong>{{ details.eval_category }}</strong>.</p>
+                </div>
+                <form method="GET" action="{{ url_for('college_detail', college_code=col.college_code) }}" class="inline-cat-form">
+                    {% if selected_course %}
+                    <input type="hidden" name="course" value="{{ selected_course }}">
+                    {% endif %}
+                    {% if student_rank %}
+                    <input type="hidden" name="rank" value="{{ student_rank }}">
+                    {% endif %}
+                    <label for="catSwitch">View Category:</label>
+                    <select id="catSwitch" name="category" onchange="this.form.submit()">
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if cat == details.eval_category %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Course / Engineering Branch</th>
+                            <th>Model Predicted Cutoff <span class="th-sub">(Random Forest)</span></th>
+                            <th>Actual Historical Cutoff <span class="th-sub">(KEA Dataset)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in details.branch_rows %}
+                        <tr class="{% if b.is_selected %}highlight-row{% endif %}">
+                            <td data-label="Course">
+                                {{ b.course_name }}
+                                {% if b.is_selected %}
+                                <span class="badge badge-info">Selected</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Predicted Cutoff">
+                                {% if b.predicted_cutoff is not none %}
+                                <span class="rank-num rank-pred">{{ "{:,.0f}".format(b.predicted_cutoff) }}</span>
+                                {% else %}
+                                <span class="muted-text">—</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Actual Cutoff">
+                                {% if b.actual_cutoff is not none %}
+                                <span class="rank-num rank-actual">{{ "{:,.0f}".format(b.actual_cutoff) }}</span>
+                                {% else %}
+                                <span class="muted-text">Not listed for {{ details.eval_category }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

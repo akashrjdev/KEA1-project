@@ -1,0 +1,584 @@
+"""End-to-end tests for KCET College Prediction Website."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from app import app, predictor
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def client():
+    app.config["TESTING"] = True
+    with app.test_client() as test_client:
+        yield test_client
+
+
+def test_original_files_exist_and_intact():
+    zip_path = ROOT_DIR / "KCET_Trained_Model.zip"
+    csv_path = ROOT_DIR / "kcet_2026_cleaned_cutoff_dataset(1).csv"
+    assert zip_path.exists()
+    assert csv_path.exists()
+    assert zip_path.stat().st_size == 58080282
+    assert csv_path.stat().st_size == 3444248
+
+
+def test_model_bundle_loaded_readonly():
+    bundle = predictor.bundle
+    assert list(bundle.preprocessor.feature_names_in_) == [
+        "college_code",
+        "course_name",
+        "category",
+    ]
+    assert len(bundle.categories) == 33
+    assert len(bundle.model_colleges) == 242
+    assert len(bundle.model_courses) == 147
+    assert pytest.approx(bundle.metrics["R2 Score"], rel=1e-4) == 0.7550977985930423
+
+
+def test_home_page(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "Student Prediction Form" in html
+    assert 'name="kcet_rank"' in html
+    assert 'name="category"' in html
+    assert 'name="course_name"' in html
+    assert "Predict Suitable Colleges" in html
+    assert "75.51%" in html
+
+
+def test_predict_valid_submission(client):
+    resp = client.post(
+        "/predict",
+        data={
+            "kcet_rank": "10000",
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "Suitable Engineering Colleges" in html
+    assert "Model Predicted Cutoff" in html
+    assert "Actual Historical Cutoff" in html
+    assert "/college/" in html
+
+
+def test_predict_invalid_inputs_return_400(client):
+    resp = client.post(
+        "/predict",
+        data={
+            "kcet_rank": "-5",
+            "category": "INVALID",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+    assert resp.status_code == 400
+    html = resp.get_data(as_text=True)
+    assert "KCET rank must be between 1 and 1,000,000" in html
+    assert "Please select a valid KCET category" in html
+
+
+def test_college_detail_verified_and_maps(client):
+    resp = client.get(
+        "/college/E005?course=COMPUTER+SCIENCE+AND+ENGINEERING&category=GM&rank=10000"
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "R. V. College of Engineering" in html
+    assert "KCET Code: E005" in html
+    assert "https://rvce.edu.in/" in html
+    assert "https://maps.google.com/maps?q=" in html
+    assert "output=embed" in html
+    assert "https://www.google.com/maps/search/?api=1&amp;query=" in html
+
+
+def test_college_detail_unverified_fields_stay_empty(client):
+    resp = client.get("/college/E322")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "KCET Code: E322" in html
+    assert "Not verified" in html
+
+
+def test_college_not_found(client):
+    resp = client.get("/college/E999")
+    assert resp.status_code == 404
+
+
+def test_colleges_directory(client):
+    resp = client.get("/colleges?district=Mysuru")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "E021" in html
+    assert "E022" in html
+
+
+@pytest.mark.parametrize(
+    "rank,category,course",
+    [
+        ("5000", "GM", "COMPUTER SCIENCE AND ENGINEERING"),
+        ("15000", "GM", "COMPUTER SCIENCE AND ENGINEERING"),
+        ("45000", "2AG", "ELECTRONICS AND COMMUNICATION ENGG"),
+        ("120000", "S1G", "CIVIL ENGINEERING"),
+    ],
+)
+def test_predict_order_safe_then_likely_and_hides_stretch(client, rank, category, course):
+    resp = client.post(
+        "/predict",
+        data={
+            "kcet_rank": rank,
+            "category": category,
+            "course_name": course,
+        },
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+
+    # Stretch section and badges must be completely hidden
+    assert "stretchTable" not in html
+    assert "badge-stretch" not in html
+    assert "Borderline / Stretch Options" not in html
+
+    # Verify SAFE rows appear first, followed immediately by LIKELY rows
+    chances = re.findall(r'data-chance="(Safe|Likely|Stretch|Unlikely)"', html)
+    assert len(chances) > 0
+    assert "Stretch" not in chances
+
+    order_map = {"Safe": 0, "Likely": 1, "Unlikely": 2}
+    order_nums = [order_map[c] for c in chances]
+    assert order_nums == sorted(order_nums)
+    assert "Safe" in chances and "Likely" in chances
+    last_safe = max(i for i, c in enumerate(chances) if c == "Safe")
+    first_likely = min(i for i, c in enumerate(chances) if c == "Likely")
+    assert first_likely == last_safe + 1
+
+
+def test_database_records_preserved():
+    db_path = ROOT_DIR / "db" / "kcet_colleges.db"
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM colleges").fetchone()[0] == 242
+        assert conn.execute("SELECT COUNT(*) FROM college_courses").fetchone()[0] == 1665
+        assert conn.execute("SELECT COUNT(*) FROM cutoffs").fetchone()[0] == 20978
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(colleges)").fetchall()}
+        assert "college_type" not in cols
+        assert "is_autonomous" not in cols
+        assert "college_type_source" not in cols
+
+
+@pytest.mark.parametrize("code", ["E001", "E002", "E003", "E005", "E274"])
+def test_college_type_and_subquota_sections_removed(client, code):
+    resp = client.get(f"/college/{code}?course=COMPUTER+SCIENCE+AND+ENGINEERING&category=2AR&rank=15000")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "<h2>College Type</h2>" not in html
+    assert "<h2>Reservation Sub-Quota Details</h2>" not in html
+    assert "<h2>Eligibility / Applicable Quota Information</h2>" not in html
+    assert "quota-grid" not in html
+    assert "subquota-card" not in html
+    assert "maps.google.com/maps?q=" in html
+
+
+def test_college_type_filter_dropdown_and_values(client):
+    resp = client.post(
+        "/predict",
+        data={
+            "kcet_rank": "1000",
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+
+    # All 5 filters present
+    for el_id in ("resultSearch", "districtFilter", "collegeTypeFilter", "chanceFilter", "sortSelect"):
+        assert f'id="{el_id}"' in html
+
+    # All 6 College Type options present
+    for opt in (
+        "All College Types",
+        "Government",
+        "Private Aided",
+        "Private Unaided",
+        "Private University",
+        "State Public University",
+    ):
+        assert opt in html
+
+    # Every row has one of the 5 verified types and all 5 types appear in CSE rank 1000 results
+    row_types = re.findall(r'data-college-type="([^"]*)"', html)
+    assert len(row_types) > 0
+    allowed = {
+        "Government",
+        "Private Aided",
+        "Private Unaided",
+        "Private University",
+        "State Public University",
+    }
+    assert set(row_types).issubset(allowed)
+    assert allowed.issubset(set(row_types))
+
+
+def test_college_type_filtering_preserves_safe_and_likely_order():
+    res = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+    )
+    eligible = res["eligible"]
+    for ctype in (
+        "Government",
+        "Private Aided",
+        "Private Unaided",
+        "Private University",
+        "State Public University",
+    ):
+        filtered = [r for r in eligible if r["college_type"] == ctype]
+        assert all(r["college_type"] == ctype for r in filtered)
+        chances = [r["chance"] for r in filtered]
+        order_map = {"Safe": 0, "Likely": 1, "Unlikely": 2}
+        assert [order_map[c] for c in chances] == sorted(order_map[c] for c in chances)
+
+    # Specifically verify Government filter + District + Suitability combination
+    govt_blr_safe = [
+        r for r in eligible
+        if r["college_type"] == "Government"
+        and r["district"] == "Bengaluru Urban"
+        and r["chance"] == "Safe"
+    ]
+    assert all(r["college_type"] == "Government" and r["chance"] == "Safe" for r in govt_blr_safe)
+
+
+
+@pytest.mark.parametrize(
+    "code,expected_url,forbidden_url",
+    [
+        ("E274", "https://gec.karnataka.gov.in/gecm/public/en", "gecm.in"),
+        ("E095", "https://www.amcgroup.edu.in/", "amcec.edu.in"),
+        ("E005", "https://rvce.edu.in/", "www.rvce.edu.in"),
+        ("E041", "https://www.pdacek.ac.in/", "pdaengg.com"),
+        ("E121", "https://vcetputtur.ac.in/", "www.vcetputtur.ac.in"),
+        ("E322", "https://cmnit.edu.in/", ""),
+    ],
+)
+def test_corrected_official_websites_open_in_new_tab(client, code, expected_url, forbidden_url):
+    resp = client.get(f"/college/{code}")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert f'href="{expected_url}" target="_blank" rel="noopener noreferrer"' in html
+    if forbidden_url:
+        assert forbidden_url not in html
+
+
+@pytest.mark.parametrize("code", ["E044", "E087", "E093", "E181", "E221"])
+def test_unverified_websites_show_fallback_message(client, code):
+    resp = client.get(f"/college/{code}")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "Official website not verified" in html
+    assert "Visit Official Website" not in html
+
+
+def test_db_verified_district_and_city_completeness():
+    db_path = ROOT_DIR / "db" / "kcet_colleges.db"
+    with sqlite3.connect(db_path) as conn:
+        empty_dist = conn.execute(
+            "SELECT COUNT(*) FROM colleges WHERE TRIM(COALESCE(district, '')) = ''"
+        ).fetchone()[0]
+        empty_city = conn.execute(
+            "SELECT COUNT(*) FROM colleges WHERE TRIM(COALESCE(city, '')) = ''"
+        ).fetchone()[0]
+        assert empty_dist == 0
+        assert empty_city == 0
+
+        rows = dict(
+            conn.execute(
+                "SELECT college_code, city FROM colleges WHERE college_code IN ('E013','E018','E120','E168','E177','E281')"
+            ).fetchall()
+        )
+        assert rows["E013"] == "Ramanagara"
+        assert rows["E018"] == "Tiptur"
+        assert rows["E120"] == "Bidadi"
+        assert rows["E168"] == "Bidadi"
+        assert rows["E177"] == "Hassan"
+        assert rows["E281"] == "Challakere"
+
+
+def test_filter_t1_search_by_college_code(client):
+    for q in ("E005", "e005", "  E005  "):
+        resp = client.post(
+            "/predict",
+            data={
+                "kcet_rank": "100",
+                "category": "GM",
+                "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+                "q": q,
+            },
+        )
+        assert resp.status_code == 200
+        html = resp.get_data(as_text=True)
+        codes = re.findall(r'data-code="([^"]+)"', html)
+        assert codes == ["E005"]
+        assert '<span class="count-num" id="suitableCount">1</span>' in html
+
+
+def test_filter_t2_search_by_partial_college_name():
+    for query, expected_code in (
+        ("Ramaiah", "E006"),
+        ("ramaiah", "E006"),
+        ("BMS", "E048"),
+        ("R. V. College", "E005"),
+    ):
+        res = predictor.predict_colleges(
+            student_rank=100,
+            category="GM",
+            course_name="COMPUTER SCIENCE AND ENGINEERING",
+            include_stretch=False,
+            search=query,
+        )
+        codes = {r["college_code"] for r in res["eligible"]}
+        assert expected_code in codes
+        assert len(res["eligible"]) > 0
+        for r in res["eligible"]:
+            assert predictor.matches_search(r, query)
+
+
+def test_filter_t3_search_by_city_name():
+    res_hassan = predictor.predict_colleges(
+        student_rank=1000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        search="hassan",
+    )
+    hassan_codes = {r["college_code"] for r in res_hassan["eligible"]}
+    assert "E177" in hassan_codes  # Rajeev Institute, Hassan
+    assert "E018" not in hassan_codes  # Kalpatharu is in Tiptur, Tumakuru
+
+    res_tiptur = predictor.predict_colleges(
+        student_rank=1000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        search="tiptur",
+    )
+    assert any(r["college_code"] == "E018" for r in res_tiptur["eligible"])
+
+
+def test_filter_t4_district_filter_and_sql_injection_safety(client):
+    res_davan = predictor.predict_colleges(
+        student_rank=5000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        district="  davanagere ",
+    )
+    assert len(res_davan["eligible"]) > 0
+    assert all(r["district"] == "Davanagere" for r in res_davan["eligible"])
+    assert any(r["college_code"] in ("E114", "E211") for r in res_davan["eligible"])
+
+    resp = client.get(
+        "/predict?kcet_rank=5000&category=GM&course_name=COMPUTER+SCIENCE+AND+ENGINEERING&district=Mysuru"
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    row_dists = re.findall(r'data-district="([^"]*)"', html)
+    assert len(row_dists) > 0
+    assert set(row_dists) == {"Mysuru"}
+    # Dropdown still preserves other districts
+    assert '<option value="Bengaluru Urban"' in html
+
+    # SQL wildcard / injection characters treated literally without error
+    res_safe = predictor.predict_colleges(
+        student_rank=5000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        search="100%'; DROP TABLE colleges; --",
+    )
+    assert res_safe["eligible"] == []
+
+
+@pytest.mark.parametrize(
+    "college_type",
+    [
+        "Government",
+        "Private Aided",
+        "Private Unaided",
+        "Private University",
+        "State Public University",
+    ],
+)
+def test_filter_t5_each_college_type(college_type):
+    res = predictor.predict_colleges(
+        student_rank=1000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        college_type=college_type,
+    )
+    assert len(res["eligible"]) > 0
+    assert all(r["college_type"] == college_type for r in res["eligible"])
+
+
+def test_filter_t6_suitability_levels():
+    all_res = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+    )
+    safe_res = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        chance="Safe",
+    )
+    likely_res = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        chance="Likely",
+    )
+    assert len(safe_res["eligible"]) > 0
+    assert len(likely_res["eligible"]) > 0
+    assert all(r["chance"] == "Safe" for r in safe_res["eligible"])
+    assert all(r["chance"] == "Likely" for r in likely_res["eligible"])
+    assert all(r["chance"] != "Stretch" for r in all_res["eligible"])
+    assert len(safe_res["eligible"]) + len(likely_res["eligible"]) <= len(all_res["eligible"])
+
+
+def test_filter_t7_sorting_options_preserve_count():
+    base = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+    )
+    for sort_mode in ("status_asc", "pred_asc", "actual_asc", "code_asc"):
+        sorted_res = predictor.predict_colleges(
+            student_rank=10000,
+            category="GM",
+            course_name="COMPUTER SCIENCE AND ENGINEERING",
+            include_stretch=False,
+            sort_by=sort_mode,
+        )
+        assert len(sorted_res["eligible"]) == len(base["eligible"])
+
+    pred_res = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        sort_by="pred_asc",
+    )["eligible"]
+    assert [r["predicted_cutoff"] for r in pred_res] == sorted(r["predicted_cutoff"] for r in pred_res)
+
+    code_res = predictor.predict_colleges(
+        student_rank=10000,
+        category="GM",
+        course_name="COMPUTER SCIENCE AND ENGINEERING",
+        include_stretch=False,
+        sort_by="code_asc",
+    )["eligible"]
+    assert [r["college_code"] for r in code_res] == sorted(r["college_code"] for r in code_res)
+
+
+def test_filter_t8_combined_all_five_filters(client):
+    resp = client.post(
+        "/predict",
+        data={
+            "kcet_rank": "1000",
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+            "q": "Bangalore",
+            "district": "Bengaluru Urban",
+            "college_type": "Private Unaided",
+            "chance": "Safe",
+            "sort_by": "pred_asc",
+        },
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    districts = re.findall(r'data-district="([^"]*)"', html)
+    types = re.findall(r'data-college-type="([^"]*)"', html)
+    chances = re.findall(r'data-chance="([^"]*)"', html)
+    preds = [float(x) for x in re.findall(r'data-pred="([^"]*)"', html)]
+
+    assert len(districts) > 0
+    assert set(districts) == {"Bengaluru Urban"}
+    assert set(types) == {"Private Unaided"}
+    assert set(chances) == {"Safe"}
+    assert preds == sorted(preds)
+    # Selected filter values remain rendered in UI controls
+    assert 'value="Bangalore"' in html
+    assert '<option value="Bengaluru Urban" selected>' in html
+    assert '<option value="Private Unaided" selected>' in html
+    assert '<option value="Safe" selected>' in html
+    assert '<option value="pred_asc" selected>' in html
+
+
+def test_filter_t9_empty_filtered_results_state(client):
+    resp = client.post(
+        "/predict",
+        data={
+            "kcet_rank": "1000",
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+            "district": "Tumakuru",
+            "college_type": "State Public University",
+        },
+    )
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "No colleges match the selected filters" in html
+    assert 'id="noFilterResults"' in html
+    assert 'id="noFilterResults" hidden' not in html
+    assert "Reset All Filters" in html
+    assert '<span class="count-num" id="suitableCount">0</span>' in html
+    assert 'id="districtFilter"' in html
+
+
+@pytest.mark.parametrize(
+    "rank,category,course,district,ctype,chance",
+    [
+        (1000, "GM", "COMPUTER SCIENCE AND ENGINEERING", "Bengaluru Urban", "Private Unaided", "Safe"),
+        (15000, "2AG", "ELECTRONICS AND COMMUNICATION ENGG", "Mysuru", "Private Unaided", ""),
+        (45000, "3BG", "MECHANICAL ENGINEERING", "Dakshina Kannada", "", "Safe"),
+        (80000, "SCG", "CIVIL ENGINEERING", "Belagavi", "", ""),
+    ],
+)
+def test_filter_t10_multiple_ranks_categories_courses(rank, category, course, district, ctype, chance):
+    res = predictor.predict_colleges(
+        student_rank=rank,
+        category=category,
+        course_name=course,
+        include_stretch=False,
+        district=district,
+        college_type=ctype,
+        chance=chance,
+    )
+    assert len(res["eligible"]) > 0
+    for r in res["eligible"]:
+        assert r["district"] == district
+        if ctype:
+            assert r["college_type"] == ctype
+        if chance:
+            assert r["chance"] == chance
+        assert r["chance"] != "Stretch"
+
+
+
+

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}KCET College Prediction Website{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">Karnataka Engineering Admissions</span>
+            <h1>Find Suitable Engineering Colleges for Your KCET Rank</h1>
+            <p class="lead">
+                Enter your KCET rank, reservation category, and preferred engineering branch to view
+                colleges ranked by your trained Random Forest model alongside actual historical KCET cutoff ranks.
+            </p>
+            <div class="stat-pills">
+                <div class="stat-pill">
+                    <span class="stat-val">{{ options.colleges_count }}</span>
+                    <span class="stat-lbl">KCET Colleges</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-val">{{ options.courses|length }}</span>
+                    <span class="stat-lbl">Engineering Courses</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-val">{{ options.categories|length }}</span>
+                    <span class="stat-lbl">Categories</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-val">{{ "{:,}".format(options.cutoffs_count) }}</span>
+                    <span class="stat-lbl">Actual Cutoff Records</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-card">
+            <h2>Student Prediction Form</h2>
+            <p class="card-subtitle">Enter your details below and click Predict.</p>
+
+            {% if errors %}
+            <div class="alert alert-error" role="alert">
+                <ul>
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form action="{{ url_for('predict') }}" method="POST" class="predict-form" id="predictForm">
+                <div class="form-group">
+                    <label for="kcet_rank">1. KCET Rank</label>
+                    <input
+                        type="number"
+                        id="kcet_rank"
+                        name="kcet_rank"
+                        min="1"
+                        max="1000000"
+                        step="1"
+                        placeholder="e.g. 12500"
+                        value="{{ form_values.kcet_rank if form_values else '' }}"
+                        required
+                    >
+                    <small class="help-text">Enter a positive integer between 1 and 1,000,000.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">2. Category</label>
+                    <select id="category" name="category" required>
+                        <option value="" disabled {% if not form_values or not form_values.category %}selected{% endif %}>-- Select Category --</option>
+                        {% for cat in options.categories %}
+                        <option value="{{ cat }}" {% if form_values and form_values.category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="course_filter">3. Course Name</label>
+                    <input
+                        type="search"
+                        id="course_filter"
+                        class="filter-input"
+                        placeholder="Type to filter courses (e.g. COMPUTER SCIENCE, AI, ELECTRONICS)..."
+                        aria-label="Filter courses"
+                    >
+                    <select id="course_name" name="course_name" required>
+                        <option value="" disabled {% if not form_values or not form_values.course_name %}selected{% endif %}>-- Select Engineering Course --</option>
+                        {% for course in options.courses %}
+                        <option value="{{ course }}" {% if form_values and form_values.course_name == course %}selected{% endif %}>{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Predict Suitable Colleges</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="metrics-section">
+    <div class="container">
+        <div class="card metrics-card">
+            <div class="metrics-header">
+                <div>
+                    <h3>Trained Random Forest Model Performance</h3>
+                    <p>Loaded read-only from <code>kcet_model_performance.csv</code> (scikit-learn 1.6.1, 200 trees).</p>
+                </div>
+                <span class="badge badge-info">Read-Only Verified Model</span>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <span class="metric-label">R² Score</span>
+                    <span class="metric-value">{{ "%.4f"|format(options.metrics.get("R2 Score", 0)) }}</span>
+                    <span class="metric-sub">{{ "%.2f"|format(options.metrics.get("R2 Percentage", 0)) }}% variance explained</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Mean Absolute Error (MAE)</span>
+                    <span class="metric-value">{{ "{:,.2f}".format(options.metrics.get("MAE", 0)) }}</span>
+                    <span class="metric-sub">Average rank prediction error</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Root Mean Squared Error (RMSE)</span>
+                    <span class="metric-value">{{ "{:,.2f}".format(options.metrics.get("RMSE", 0)) }}</span>
+                    <span class="metric-sub">Standard error spread</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

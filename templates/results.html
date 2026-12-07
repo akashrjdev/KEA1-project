@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Prediction Results - Rank {{ student_rank }} | KCET Predictor{% endblock %}
+
+{% block content %}
+{% set active_filters = filters|default({}) %}
+{% set total_eligible = total_eligible_count|default(results.eligible|length) %}
+<section class="page-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">&larr; Modify Search / New Prediction</a>
+        </div>
+
+        <div class="results-banner card">
+            <div class="results-banner-main">
+                <div>
+                    <span class="eyebrow">Prediction Results</span>
+                    <h1>Suitable Engineering Colleges</h1>
+                    <p class="query-summary">
+                        <span><strong>KCET Rank:</strong> {{ "{:,}".format(student_rank) }}</span>
+                        <span><strong>Category:</strong> {{ category }}</span>
+                        <span><strong>Course:</strong> {{ course_name }}</span>
+                    </p>
+                </div>
+                <div class="banner-counts">
+                    <div class="count-box">
+                        <span class="count-num" id="suitableCount">{{ results.eligible|length }}</span>
+                        <span class="count-lbl">Suitable Colleges</span>
+                    </div>
+                    <div class="count-box count-box-muted">
+                        <span class="count-num">{{ results.all_offered_count }}</span>
+                        <span class="count-lbl">Total Offering Branch</span>
+                    </div>
+                </div>
+            </div>
+            <div class="legend-bar">
+                <span class="legend-item"><span class="badge badge-safe">Safe</span> Predicted cutoff &ge; 15% above your rank</span>
+                <span class="legend-item"><span class="badge badge-likely">Likely</span> Predicted or actual cutoff &ge; your rank</span>
+                <span class="legend-note">Click any college name to view full campus info, phone, website, and Google Maps location.</span>
+            </div>
+        </div>
+
+        {% if results.eligible or total_eligible > 0 %}
+        <div class="filter-bar card">
+            <div class="filter-controls">
+                <input
+                    type="search"
+                    id="resultSearch"
+                    class="filter-input"
+                    value="{{ active_filters.get('q', '') }}"
+                    placeholder="Search by college name, code (e.g. E005), or city..."
+                    aria-label="Search results"
+                >
+                <select id="districtFilter" aria-label="Filter by district">
+                    <option value="">All Districts</option>
+                    {% for d in districts %}
+                    <option value="{{ d }}" {% if active_filters.get('district', '')|lower == d|lower %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+                <select id="collegeTypeFilter" aria-label="College Type">
+                    <option value="">All College Types</option>
+                    <option value="Government" {% if active_filters.get('college_type', '') == 'Government' %}selected{% endif %}>Government</option>
+                    <option value="Private Aided" {% if active_filters.get('college_type', '') == 'Private Aided' %}selected{% endif %}>Private Aided</option>
+                    <option value="Private Unaided" {% if active_filters.get('college_type', '') == 'Private Unaided' %}selected{% endif %}>Private Unaided</option>
+                    <option value="Private University" {% if active_filters.get('college_type', '') == 'Private University' %}selected{% endif %}>Private University</option>
+                    <option value="State Public University" {% if active_filters.get('college_type', '') == 'State Public University' %}selected{% endif %}>State Public University</option>
+                </select>
+                <select id="chanceFilter" aria-label="Filter by match chance">
+                    <option value="">All Suitability Levels</option>
+                    <option value="Safe" {% if active_filters.get('chance', '') == 'Safe' %}selected{% endif %}>Safe Only</option>
+                    <option value="Likely" {% if active_filters.get('chance', '') == 'Likely' %}selected{% endif %}>Likely Only</option>
+                </select>
+                <select id="sortSelect" aria-label="Sort results">
+                    <option value="status_asc" {% if active_filters.get('sort_by', 'status_asc') == 'status_asc' %}selected{% endif %}>Sort: Status (Safe &rarr; Likely)</option>
+                    <option value="pred_asc" {% if active_filters.get('sort_by', 'status_asc') == 'pred_asc' %}selected{% endif %}>Sort: Predicted Cutoff (Low &rarr; High)</option>
+                    <option value="actual_asc" {% if active_filters.get('sort_by', 'status_asc') == 'actual_asc' %}selected{% endif %}>Sort: Actual Cutoff (Low &rarr; High)</option>
+                    <option value="code_asc" {% if active_filters.get('sort_by', 'status_asc') == 'code_asc' %}selected{% endif %}>Sort: College Code (A &rarr; Z)</option>
+                </select>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.eligible or total_eligible > 0 %}
+        <div class="results-group">
+            <h2 class="section-heading">Recommended Suitable Colleges (<span id="headingCount">{{ results.eligible|length }}</span>)</h2>
+            <div class="table-wrap card" id="resultsTableWrap" {% if not results.eligible %}hidden{% endif %}>
+                <table class="results-table" id="eligibleTable">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>College Name</th>
+                            <th>City / District</th>
+                            <th>Model Predicted Cutoff <span class="th-sub">(Random Forest)</span></th>
+                            <th>Actual Historical Cutoff <span class="th-sub">(KEA Dataset)</span></th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in results.eligible %}
+                        <tr
+                            class="result-row"
+                            data-search="{{ item.search_blob or (item.college_code ~ ' ' ~ item.college_name ~ ' ' ~ item.city ~ ' ' ~ item.district)|lower }}"
+                            data-district="{{ item.district|trim }}"
+                            data-college-type="{{ item.college_type|trim }}"
+                            data-chance="{{ item.chance|trim }}"
+                            data-pred="{{ item.predicted_cutoff }}"
+                            data-actual="{{ item.actual_cutoff if item.actual_cutoff is not none else 9999999 }}"
+                            data-code="{{ item.college_code|trim }}"
+                        >
+                            <td data-label="Code"><span class="code-pill">{{ item.college_code }}</span></td>
+                            <td data-label="College Name">
+                                <a
+                                    href="{{ url_for('college_detail', college_code=item.college_code, course=course_name, category=category, rank=student_rank) }}"
+                                    class="college-link"
+                                >
+                                    {{ item.college_name }}
+                                </a>
+                                {% if item.location or item.college_type %}
+                                <div class="cell-sub">{{ item.location }}{% if item.location and item.college_type %} &bull; {% endif %}{{ item.college_type }}</div>
+                                {% endif %}
+                            </td>
+                            <td data-label="City / District">
+                                <div>{{ item.city or '—' }}</div>
+                                {% if item.district %}
+                                <div class="cell-sub">{{ item.district }} Dist.</div>
+                                {% endif %}
+                            </td>
+                            <td data-label="Predicted Cutoff">
+                                <span class="rank-num rank-pred">{{ "{:,.0f}".format(item.predicted_cutoff) }}</span>
+                                <div class="cell-sub">RF Estimate</div>
+                            </td>
+                            <td data-label="Actual Cutoff">
+                                {% if item.actual_cutoff is not none %}
+                                <span class="rank-num rank-actual">{{ "{:,.0f}".format(item.actual_cutoff) }}</span>
+                                <div class="cell-sub">Dataset Cutoff</div>
+                                {% else %}
+                                <span class="muted-text">Not listed for {{ category }}</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Status">
+                                <span class="badge badge-{{ item.chance|lower }}">{{ item.chance }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card empty-state" id="noFilterResults" {% if results.eligible %}hidden{% endif %}>
+                <h3>No colleges match the selected filters</h3>
+                <p>
+                    Try clearing your search query or adjusting the District, College Type, or Suitability Level filters.
+                </p>
+                <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset All Filters</button>
+            </div>
+        </div>
+        {% else %}
+        <div class="card empty-state">
+            <h3>No directly eligible colleges found for rank {{ "{:,}".format(student_rank) }}</h3>
+            <p>
+                No colleges offering <strong>{{ course_name }}</strong> under category <strong>{{ category }}</strong>
+                had a predicted or historical cutoff at or above rank {{ "{:,}".format(student_rank) }}.
+                Try another branch or category.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

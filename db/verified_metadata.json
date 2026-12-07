@@ -1,0 +1,1696 @@
+{
+  "E001": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-22961816, 080-22961890",
+    "official_website": "https://uvce.ac.in",
+    "verification_source": "uvce.ac.in",
+    "college_type": "State Public University"
+  },
+  "E002": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-22260126",
+    "official_website": "https://www.gsksjti.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E003": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26622130-35",
+    "official_website": "https://www.bmsce.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E004": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23218534",
+    "official_website": "https://www.drait.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E005": {
+    "district": "Bengaluru Urban",
+    "contact_number": "8068188100",
+    "official_website": "https://rvce.edu.in/",
+    "verification_source": "rvce.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E006": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23600822",
+    "official_website": "https://www.msrit.edu",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E007": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-42161753",
+    "official_website": "https://www.dsce.edu.in/",
+    "verification_source": "dsce.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E008": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26613237",
+    "official_website": "https://www.bit-bangalore.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E009": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26721983, 080-26722108",
+    "official_website": "https://pes.edu",
+    "verification_source": "pes.edu",
+    "college_type": "Private University"
+  },
+  "E011": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-42991000, 42991003",
+    "official_website": "https://www.mvjce.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E012": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-28467081 / 82 / 28477024 / 25 / 26, 9108341707",
+    "official_website": "https://www.sirmvit.edu",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E013": {
+    "district": "Ramanagara",
+    "contact_number": "080-27273577",
+    "official_website": "https://www.gce.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E014": {
+    "district": "Chikkaballapur",
+    "contact_number": "08156-200183",
+    "official_website": "https://www.sjcit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E015": {
+    "district": "Kolar",
+    "contact_number": "08153-265447/265413",
+    "official_website": "https://www.drttit.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E016": {
+    "district": "Tumakuru",
+    "contact_number": "0816-2282696",
+    "official_website": "https://www.sit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E017": {
+    "district": "Tumakuru",
+    "contact_number": "0816-2200314, 0816-2201073",
+    "official_website": "https://ssahe.edu.in/ssit/",
+    "verification_source": "ssahe.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E018": {
+    "district": "Tumakuru",
+    "contact_number": "08134-251267",
+    "official_website": "https://www.kittiptur.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E021": {
+    "district": "Mysuru",
+    "contact_number": "0821-2548107, 0821-2548318",
+    "official_website": "https://jssstuniv.in",
+    "verification_source": "jssstuniv.in",
+    "college_type": "Private Aided"
+  },
+  "E022": {
+    "district": "Mysuru",
+    "contact_number": "0821-2480475",
+    "official_website": "https://www.nie.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E023": {
+    "district": "Mandya",
+    "contact_number": "08232-220043",
+    "official_website": "https://www.pescemandya.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E024": {
+    "district": "Hassan",
+    "contact_number": "08172-245317",
+    "official_website": "https://www.mcehassan.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E028": {
+    "district": "Gadag",
+    "contact_number": "08372-236933",
+    "official_website": "https://www.tce.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E029": {
+    "district": "Belagavi",
+    "contact_number": "0831-2472982",
+    "official_website": "https://www.mmec.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E031": {
+    "district": "Bagalkot",
+    "contact_number": "7618781963, 94489 39700",
+    "official_website": "https://www.becbgk.edu",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E032": {
+    "district": "Gadag",
+    "contact_number": "08372-289097",
+    "official_website": "https://www.rechulkoti.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E033": {
+    "district": "Haveri",
+    "contact_number": "08373-266343",
+    "official_website": "https://www.stjit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E034": {
+    "district": "Dharwad",
+    "contact_number": "8362447465",
+    "official_website": "https://www.sdmcet.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E035": {
+    "district": "Uttara Kannada",
+    "contact_number": "08385-226554",
+    "official_website": "https://www.aitm.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E036": {
+    "district": "Belagavi",
+    "contact_number": "",
+    "official_website": "https://www.kletech.ac.in",
+    "verification_source": "kletech.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E037": {
+    "district": "Belagavi",
+    "contact_number": "0831-2498500",
+    "official_website": "https://www.git.edu",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E038": {
+    "district": "Vijayapura",
+    "contact_number": "08352-261120",
+    "official_website": "https://www.bldeacet.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E040": {
+    "district": "Belagavi",
+    "contact_number": "08333-278887",
+    "official_website": "https://www.hsit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E041": {
+    "district": "Kalaburagi",
+    "contact_number": "08472-224360",
+    "official_website": "https://www.pdacek.ac.in/",
+    "verification_source": "pdacek.ac.in",
+    "college_type": "Private Aided"
+  },
+  "E042": {
+    "district": "Kalaburagi",
+    "contact_number": "08472-236041, 08472-228540",
+    "official_website": "https://kbn.university",
+    "verification_source": "kbn.university",
+    "college_type": "Private University"
+  },
+  "E043": {
+    "district": "Bidar",
+    "contact_number": "9741892834",
+    "official_website": "https://www.gndecb.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E044": {
+    "district": "Bidar",
+    "contact_number": "9449822128",
+    "official_website": "",
+    "verification_source": "vtu.ac.in (website unreachable)",
+    "college_type": "Private Unaided"
+  },
+  "E045": {
+    "district": "Ballari",
+    "contact_number": "9449790982",
+    "official_website": "https://www.rymec.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E046": {
+    "district": "Raichur",
+    "contact_number": "08532-251048, 251033",
+    "official_website": "https://smvceraichur.com/",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E047": {
+    "district": "Hassan",
+    "contact_number": "08172-245317",
+    "official_website": "https://www.mcehassan.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E048": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26622130-35",
+    "official_website": "https://www.bmsce.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E049": {
+    "district": "Bagalkot",
+    "contact_number": "7618781963, 94489 39700",
+    "official_website": "https://www.becbgk.edu",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E054": {
+    "district": "Dakshina Kannada",
+    "contact_number": "08257-231141, 235152",
+    "official_website": "https://www.kvgengg.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E055": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2284701",
+    "official_website": "https://www.pace.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E056": {
+    "district": "Mysuru",
+    "contact_number": "0821-2480475",
+    "official_website": "https://www.nie.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E057": {
+    "district": "Mysuru",
+    "contact_number": "0821-2548107, 0821-2548318",
+    "official_website": "https://jssstuniv.in",
+    "verification_source": "jssstuniv.in",
+    "college_type": "Private University"
+  },
+  "E058": {
+    "district": "Mandya",
+    "contact_number": "08232-220043",
+    "official_website": "https://www.pescemandya.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E059": {
+    "district": "Kalaburagi",
+    "contact_number": "08472-224360",
+    "official_website": "https://www.pdacek.ac.in/",
+    "verification_source": "pdacek.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E060": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23218534",
+    "official_website": "https://www.drait.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E061": {
+    "district": "Davanagere",
+    "contact_number": "08192-250716, 08192-233414",
+    "official_website": "http://ubdtce.org",
+    "verification_source": "ubdtce.org",
+    "college_type": "Government"
+  },
+  "E062": {
+    "district": "Davanagere",
+    "contact_number": "08192-220938, 221461",
+    "official_website": "https://www.bietdvg.edu/",
+    "verification_source": "bietdvg.edu",
+    "college_type": "Private Unaided"
+  },
+  "E063": {
+    "district": "Chitradurga",
+    "contact_number": "08194-222866",
+    "official_website": "https://www.sjmit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private University"
+  },
+  "E064": {
+    "district": "Chikkamagaluru",
+    "contact_number": "08262-220444",
+    "official_website": "https://aitckm.edu.in/",
+    "verification_source": "aitckm.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E065": {
+    "district": "Shivamogga",
+    "contact_number": "08182-268800",
+    "official_website": "https://www.jnnce.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E066": {
+    "district": "Davanagere",
+    "contact_number": "08192-250716, 08192-233414",
+    "official_website": "http://ubdtce.org",
+    "verification_source": "ubdtce.org",
+    "college_type": "Government"
+  },
+  "E070": {
+    "district": "Hassan",
+    "contact_number": "08176-257276",
+    "official_website": "https://www.bce.org.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E071": {
+    "district": "Mysuru",
+    "contact_number": "0821-4276200/201/203",
+    "official_website": "https://www.vvce.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E075": {
+    "district": "Ballari",
+    "contact_number": "08392-237153",
+    "official_website": "https://www.bitm.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E076": {
+    "district": "Ballari",
+    "contact_number": "08394-258051, 259521",
+    "official_website": "https://www.pdit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E077": {
+    "district": "Mysuru",
+    "contact_number": "0821-24712432, 9448406741, 9980200463",
+    "official_website": "https://vidyavikas.edu.in/",
+    "verification_source": "vidyavikas.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E078": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-61754604, 9845089445",
+    "official_website": "https://www.theoxfordengg.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E079": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-22555555",
+    "official_website": "https://www.acharya.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E081": {
+    "district": "Tumakuru",
+    "contact_number": "0816-9606923012 2214304/13/00",
+    "official_website": "https://www.ssse.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E082": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28612565/2646/1702",
+    "official_website": "https://www.jssateb.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E083": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-25441722 , 25443690 , 25443744",
+    "official_website": "https://www.hkbk.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E085": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-8548940123,8548936789, 9448452508",
+    "official_website": "https://eng.apset.co.in/",
+    "verification_source": "apset.co.in",
+    "college_type": "Private Unaided"
+  },
+  "E086": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-27840630",
+    "official_website": "https://www.sairamce.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E087": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080 28437036, 9880373629",
+    "official_website": "",
+    "verification_source": "vtu.ac.in (website unreachable)",
+    "college_type": "Private Unaided"
+  },
+  "E090": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-33647779, 9108447635",
+    "official_website": "https://www.srsect.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E091": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28435722/24",
+    "official_website": "https://www.ksit.ac.in/",
+    "verification_source": "ksit.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E092": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-25529874, 9972399797",
+    "official_website": "https://www.vemanait.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E093": {
+    "district": "Bidar",
+    "contact_number": "9449229999",
+    "official_website": "",
+    "verification_source": "vtu.ac.in (website unreachable)",
+    "college_type": "Private Unaided"
+  },
+  "E094": {
+    "district": "Kodagu",
+    "contact_number": "08274-261151, 95034 49171",
+    "official_website": "https://www.citcoorg.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E095": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-27828655/ 26638991",
+    "official_website": "https://www.amcgroup.edu.in/",
+    "verification_source": "amcgroup.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E096": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28472999",
+    "official_website": "https://www.eastpoint.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E097": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28524466/ 77",
+    "official_website": "https://www.cmrit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E098": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23631298",
+    "official_website": "https://www.atria.edu",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E099": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-66297777",
+    "official_website": "https://www.newhorizoncollegeofengineering.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E100": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28567955",
+    "official_website": "https://www.knsit.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E101": {
+    "district": "Tumakuru",
+    "contact_number": "9686550488",
+    "official_website": "https://www.cittumkur.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E102": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28437028/29/30",
+    "official_website": "https://www.dbit.co.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E103": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28603157, 28603158",
+    "official_website": "https://www.gat.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E104": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-67462703, 67462400",
+    "official_website": "https://www.ncet.co.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E106": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23286732",
+    "official_website": "https://www.ewit.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E107": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26711781",
+    "official_website": "https://www.bnmit.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E108": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28372800, 080-29633636",
+    "official_website": "https://snpsu.edu.in",
+    "verification_source": "snpsu.edu.in",
+    "college_type": "Private University"
+  },
+  "E109": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-22560315/ 26638992",
+    "official_website": "https://www.cityengineeringcollege.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E111": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9845569977",
+    "official_website": "https://www.svcengg.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E112": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23721477",
+    "official_website": "https://www.skit.org.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E113": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23643618, 9900001936",
+    "official_website": "https://www.sambhramit.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E114": {
+    "district": "Davanagere",
+    "contact_number": "08192-296035, 233345, 9448133377, 9480106988",
+    "official_website": "https://www.gmit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E115": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28612445",
+    "official_website": "https://www.sjbit.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E116": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-27626800/801",
+    "official_website": "https://www.rljit.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E118": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28611880",
+    "official_website": "https://www.rnsit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E119": {
+    "district": "Kalaburagi",
+    "contact_number": "08472-258022",
+    "official_website": "https://www.kctengineering.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E120": {
+    "district": "Ramanagara",
+    "contact_number": "9880826883",
+    "official_website": "https://www.jvitedu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E121": {
+    "district": "Dakshina Kannada",
+    "contact_number": "08251-234555, 235955",
+    "official_website": "https://vcetputtur.ac.in/",
+    "verification_source": "vcetputtur.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E123": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2278666, 8792727001,8792736001",
+    "official_website": "https://cec.edu.in/",
+    "verification_source": "cec.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E124": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23631145, 9742819777",
+    "official_website": "https://www.rgit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E126": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-2921171, 68730444, 68730429",
+    "official_website": "https://www.bmsit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E127": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23613451, 41215454",
+    "official_website": "https://www.msec.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E128": {
+    "district": "Kalaburagi",
+    "contact_number": "9187650044, 9731794251",
+    "official_website": "https://sharnbasvauniversity.edu.in",
+    "verification_source": "sharnbasvauniversity.edu.in",
+    "college_type": "Private University"
+  },
+  "E129": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2263951 (4 lines)",
+    "official_website": "https://www.sjec.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E130": {
+    "district": "Tumakuru",
+    "contact_number": "0816-2212629, 9686114899",
+    "official_website": "https://www.shrideviengineering.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E132": {
+    "district": "Vijayapura",
+    "contact_number": "08352-276930",
+    "official_website": "https://www.siet.secab.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E133": {
+    "district": "Mysuru",
+    "contact_number": "0821-4257304, 2581304",
+    "official_website": "https://gsssietw.ac.in/",
+    "verification_source": "gsssietw.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E134": {
+    "district": "Gadag",
+    "contact_number": "9448120344",
+    "official_website": "https://www.agadiengcollege.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E135": {
+    "district": "Uttara Kannada",
+    "contact_number": "08284-220861",
+    "official_website": "https://klsvdit.edu.in/",
+    "verification_source": "klsvdit.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E136": {
+    "district": "Udupi",
+    "contact_number": "08254-236970 , 237258",
+    "official_website": "https://www.mitkundapura.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E139": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-23334101/29730837",
+    "official_website": "https://iceas.ac.in/",
+    "verification_source": "iceas.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E141": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26721983",
+    "official_website": "https://pes.edu",
+    "verification_source": "pes.edu",
+    "college_type": "Private University"
+  },
+  "E142": {
+    "district": "Mandya",
+    "contact_number": "08234-287271",
+    "official_website": "https://acu.edu.in",
+    "verification_source": "acu.edu.in",
+    "college_type": "Private University"
+  },
+  "E144": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2274730",
+    "official_website": "https://www.sitmng.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E145": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28437124",
+    "official_website": "https://www.rrce.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E146": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2254104, 2254102",
+    "official_website": "https://www.sdit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E147": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-49030591, 9845040702",
+    "official_website": "https://www.tjohncollege.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E149": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-25618798",
+    "official_website": "https://www.cambridge.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E150": {
+    "district": "Shivamogga",
+    "contact_number": "8147053063/65/67",
+    "official_website": "https://pestrust.edu.in/pesitm",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E151": {
+    "district": "Dakshina Kannada",
+    "contact_number": "08258-262695/96/97/98",
+    "official_website": "https://www.mite.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E152": {
+    "district": "Dakshina Kannada",
+    "contact_number": "08256-236961, 236621",
+    "official_website": "https://sdmit.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E153": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-29730681",
+    "official_website": "https://www.seacet.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E154": {
+    "district": "Chamarajanagar",
+    "contact_number": "08226-230055",
+    "official_website": "https://gec.karnataka.gov.in/gecchamarajanagar/public/14/contact-us/en",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E155": {
+    "district": "Hassan",
+    "contact_number": "08172-240444",
+    "official_website": "https://gec.karnataka.gov.in/gechassan/public/en",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E156": {
+    "district": "Mandya",
+    "contact_number": "08230-200070",
+    "official_website": "https://gec.karnataka.gov.in/geckrpet/public/1/contact-/en",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E157": {
+    "district": "Ramanagara",
+    "contact_number": "080-28014500",
+    "official_website": "https://gec.karnataka.gov.in/gecramanagara/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E158": {
+    "district": "Mysuru",
+    "contact_number": "9620228022",
+    "official_website": "https://www.mitmysore.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E159": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2272375, 9480416104",
+    "official_website": "https://www.karavaliinstituteoftechnology.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E160": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2277333",
+    "official_website": "https://www.sahyadri.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E161": {
+    "district": "Kodagu",
+    "contact_number": "08276-298230",
+    "official_website": "https://gec.karnataka.gov.in/geckushalnagar/public/en",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E162": {
+    "district": "Raichur",
+    "contact_number": "0853-2200624",
+    "official_website": "https://gec.karnataka.gov.in/gecraichur/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E163": {
+    "district": "Haveri",
+    "contact_number": "08375-296311",
+    "official_website": "https://gec.karnataka.gov.in/gechaveri/public/10/gec-haveri/en",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E164": {
+    "district": "Ballari",
+    "contact_number": "8399240625",
+    "official_website": "https://gec.karnataka.gov.in/gechuvinahadagali/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E165": {
+    "district": "Dakshina Kannada",
+    "contact_number": "08258-262733, 262713",
+    "official_website": "https://www.yit.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E167": {
+    "district": "Belagavi",
+    "contact_number": "08338-257100",
+    "official_website": "https://www.klecet.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E168": {
+    "district": "Ramanagara",
+    "contact_number": "9036568150 / 9886673000/220689",
+    "official_website": "https://aiems.edu.in/",
+    "verification_source": "aiems.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E169": {
+    "district": "Dakshina Kannada",
+    "contact_number": "08258-262724 / 25",
+    "official_website": "https://www.aiet.org.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E171": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28478388 / 28478423",
+    "official_website": "https://brindavancollegeofengineering.com/",
+    "verification_source": "brindavancollegeofengineering.com",
+    "college_type": "Private Unaided"
+  },
+  "E172": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28391553/4, 9591227283",
+    "official_website": "https://www.rrit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E173": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28468191/96/97, 9886921136",
+    "official_website": "https://www.saividya.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E174": {
+    "district": "Bengaluru Rural",
+    "contact_number": "7338407246",
+    "official_website": "https://www.drsmce.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E175": {
+    "district": "Belagavi",
+    "contact_number": "0831-2407172",
+    "official_website": "https://www.sgbit.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E176": {
+    "district": "Raichur",
+    "contact_number": "08532-240334",
+    "official_website": "https://www.navodayaengineering.edu.in/",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E177": {
+    "district": "Hassan",
+    "contact_number": "08172-243180, 243181",
+    "official_website": "https://www.rithassan.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E178": {
+    "district": "Mysuru",
+    "contact_number": "0821-2480475",
+    "official_website": "https://www.nie.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E180": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2235100, 99000 66888",
+    "official_website": "https://www.bitmangalore.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E181": {
+    "district": "Tumakuru",
+    "contact_number": "08134-255730, 8050533389",
+    "official_website": "",
+    "verification_source": "vtu.ac.in (website unreachable)",
+    "college_type": "Private Unaided"
+  },
+  "E184": {
+    "district": "Kolar",
+    "contact_number": "08152-282405, 282415",
+    "official_website": "https://www.cbitkolar.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E185": {
+    "district": "Belagavi",
+    "contact_number": "0831-2438123",
+    "official_website": "https://www.aitmbgm.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E186": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-29748222, 29748333",
+    "official_website": "https://www.acsce.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E188": {
+    "district": "Bengaluru Urban",
+    "contact_number": "8050472867, 9986049659",
+    "official_website": "https://vvit.ac.in/",
+    "verification_source": "vvit.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E189": {
+    "district": "Hassan",
+    "contact_number": "08172-297464, 9481 450 750",
+    "official_website": "https://www.navkisce.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E191": {
+    "district": "Tumakuru",
+    "contact_number": "0816-2294001/002/004",
+    "official_website": "https://www.ait-tumkur.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E193": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2444891, 0824-2422381",
+    "official_website": "https://srinivasuniversity.edu.in",
+    "verification_source": "srinivasuniversity.edu.in",
+    "college_type": "Private University"
+  },
+  "E194": {
+    "district": "Uttara Kannada",
+    "contact_number": "08382-285332",
+    "official_website": "https://gec.karnataka.gov.in/geckarwar/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E196": {
+    "district": "Belagavi",
+    "contact_number": "0831-2411192",
+    "official_website": "https://www.jce.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E197": {
+    "district": "Yadgir",
+    "contact_number": "9483448161",
+    "official_website": "https://www.veerappanistyecs.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E198": {
+    "district": "Kalaburagi",
+    "contact_number": "9187650044, 9731794251",
+    "official_website": "https://sharnbasvauniversity.edu.in",
+    "verification_source": "sharnbasvauniversity.edu.in",
+    "college_type": "Private University"
+  },
+  "E199": {
+    "district": "Dharwad",
+    "contact_number": "0836-2312071",
+    "official_website": "https://www.agmrcet.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E201": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-42229748",
+    "official_website": "https://www.gopalancolleges.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E202": {
+    "district": "Ramanagara",
+    "contact_number": "9901107667",
+    "official_website": "https://www.sampoornainstitutions.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E203": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28425163",
+    "official_website": "https://www.kssem.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E204": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-28439686",
+    "official_website": "https://www.btibangalore.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E205": {
+    "district": "Mysuru",
+    "contact_number": "0821-2954081, 2954011",
+    "official_website": "https://www.atme.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E206": {
+    "district": "Udupi",
+    "contact_number": "0820-2589182",
+    "official_website": "https://www.sode-edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E207": {
+    "district": "Belagavi",
+    "contact_number": "08338-221391",
+    "official_website": "https://www.vsmsrkit.edu.in/",
+    "verification_source": "vsmsrkit.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E209": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9535423635",
+    "official_website": "https://www.jyothyit.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E210": {
+    "district": "Mandya",
+    "contact_number": "08232-235566/ 235676",
+    "official_website": "https://drgmaitmandya.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E211": {
+    "district": "Davanagere",
+    "contact_number": "08192-297002, 8618417475",
+    "official_website": "https://www.jitd.ac.in/",
+    "verification_source": "jitd.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E212": {
+    "district": "Bengaluru Urban",
+    "contact_number": "8792909134",
+    "official_website": "https://www.dsatm.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E213": {
+    "district": "Bidar",
+    "contact_number": "8792506036",
+    "official_website": "https://www.lingaraj-appaec.in/",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E216": {
+    "district": "Kalaburagi",
+    "contact_number": "08472-298922",
+    "official_website": "https://www.sitgulbarga.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E220": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-46199000, 080-46199100",
+    "official_website": "https://www.alliance.edu.in",
+    "verification_source": "alliance.edu.in",
+    "college_type": "Private University"
+  },
+  "E221": {
+    "district": "Bagalkot",
+    "contact_number": "08350-280404",
+    "official_website": "",
+    "verification_source": "vtu.ac.in (website unreachable)",
+    "college_type": "Private Unaided"
+  },
+  "E222": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-41156011 / 9844001191",
+    "official_website": "https://citnc.edu.in/",
+    "verification_source": "citnc.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E225": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-24413050, 9483974133",
+    "official_website": "https://www.sjbsap.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E227": {
+    "district": "Mandya",
+    "contact_number": "08232-29199, 9844102106",
+    "official_website": "https://citmandya.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E232": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-46966966, 080-66226622",
+    "official_website": "https://www.reva.edu.in",
+    "verification_source": "reva.edu.in",
+    "college_type": "Private University"
+  },
+  "E235": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-45366666, 8010004444",
+    "official_website": "https://www.msruas.ac.in",
+    "verification_source": "msruas.ac.in",
+    "college_type": "Private University"
+  },
+  "E237": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-23093500, 080-44787350",
+    "official_website": "https://presidencyuniversity.in",
+    "verification_source": "presidencyuniversity.in",
+    "college_type": "Private University"
+  },
+  "E238": {
+    "district": "Mandya",
+    "contact_number": "9448709272",
+    "official_website": "https://www.mysururoyal.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E239": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28566115",
+    "official_website": "https://www.ewce.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E240": {
+    "district": "Ramanagara",
+    "contact_number": "080-46461800, 080-49092800",
+    "official_website": "https://www.dsu.edu.in",
+    "verification_source": "dsu.edu.in",
+    "college_type": "Private University"
+  },
+  "E241": {
+    "district": "Dharwad",
+    "contact_number": "0836-2378103, 0836-2378105",
+    "official_website": "https://www.kletech.ac.in",
+    "verification_source": "kletech.ac.in",
+    "college_type": "Private University"
+  },
+  "E252": {
+    "district": "Mysuru",
+    "contact_number": "0821-2971173",
+    "official_website": "https://www.mycem.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E254": {
+    "district": "Dakshina Kannada",
+    "contact_number": "0824-2455048",
+    "official_website": "https://www.ajiet.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E255": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-28098000, 8884984000",
+    "official_website": "https://www.gitam.edu",
+    "verification_source": "gitam.edu",
+    "college_type": "Private University"
+  },
+  "E256": {
+    "district": "Bengaluru Rural",
+    "contact_number": "9035053490, 7847843396",
+    "official_website": "https://raitechuniversity.edu.in/",
+    "verification_source": "raitechuniversity.edu.in",
+    "college_type": "Private University"
+  },
+  "E257": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-25426977, 9342900666",
+    "official_website": "https://cmr.edu.in",
+    "verification_source": "cmr.edu.in",
+    "college_type": "Private University"
+  },
+  "E258": {
+    "district": "Mysuru",
+    "contact_number": "0821-3248795, 9620228002",
+    "official_website": "https://www.mitt.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E259": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-28467017",
+    "official_website": "https://www.sirmvsa.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E263": {
+    "district": "Mysuru",
+    "contact_number": "0821-2419361, 0821-2419222",
+    "official_website": "https://uni-mysore.ac.in",
+    "verification_source": "uni-mysore.ac.in",
+    "college_type": "State Public University"
+  },
+  "E264": {
+    "district": "Vijayapura",
+    "contact_number": "08422-282020",
+    "official_website": "https://www.best.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E265": {
+    "district": "Dharwad",
+    "contact_number": "6360003186",
+    "official_website": "https://www.jcethbl.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E266": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26622126, 26622127",
+    "official_website": "https://www.bmsca.org",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E269": {
+    "district": "Belagavi",
+    "contact_number": "0831-2483022",
+    "official_website": "https://www.jcer.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E272": {
+    "district": "Koppal",
+    "contact_number": "944997329",
+    "official_website": "https://gec.karnataka.gov.in/gectalakal/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E273": {
+    "district": "Koppal",
+    "contact_number": "08533-295152",
+    "official_website": "https://gec.karnataka.gov.in/gecgangavathi/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E274": {
+    "district": "Hassan",
+    "contact_number": "08172-200724, 295222 9448941222",
+    "official_website": "https://gec.karnataka.gov.in/gecm/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E275": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-35095100/102, 9945175832",
+    "official_website": "https://www.rvitm.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E278": {
+    "district": "Chikkaballapur",
+    "contact_number": "0831-2498225",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E279": {
+    "district": "Belagavi",
+    "contact_number": "0831-2498225, 0831-2405468",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E281": {
+    "district": "Chitradurga",
+    "contact_number": "08195-200113, 9980164334",
+    "official_website": "https://gec.karnataka.gov.in/gecchallakere/public/17/contact-us/en",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E283": {
+    "district": "Mysuru",
+    "contact_number": "0821-2419361, 0821-2419222",
+    "official_website": "https://uni-mysore.ac.in",
+    "verification_source": "uni-mysore.ac.in",
+    "college_type": "State Public University"
+  },
+  "E284": {
+    "district": "Mysuru",
+    "contact_number": "0821-2548107, 0821-2548318",
+    "official_website": "https://jssstuniv.in",
+    "verification_source": "jssstuniv.in",
+    "college_type": "Private University"
+  },
+  "E285": {
+    "district": "Bengaluru Urban",
+    "contact_number": "6366985882, 8951179896",
+    "official_website": "https://rvu.edu.in",
+    "verification_source": "rvu.edu.in",
+    "college_type": "Private University"
+  },
+  "E286": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-2330 0923",
+    "official_website": "https://www.bgscet.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E287": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-69630500, 8951184990",
+    "official_website": "https://www.vidyashilp.edu.in",
+    "verification_source": "vidyashilp.edu.in",
+    "college_type": "Private University"
+  },
+  "E288": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9019921992",
+    "official_website": "https://gardencity.university",
+    "verification_source": "gardencity.university",
+    "college_type": "Private University"
+  },
+  "E289": {
+    "district": "Kalaburagi",
+    "contact_number": "0831-2498225",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E290": {
+    "district": "Mysuru",
+    "contact_number": "0831-2498225",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E291": {
+    "district": "Gadag",
+    "contact_number": "08377-200143",
+    "official_website": "https://gec.karnataka.gov.in/gecnaragund/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E292": {
+    "district": "Bidar",
+    "contact_number": "08482-200399",
+    "official_website": "https://gec.karnataka.gov.in/gecbidar/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E297": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9606076767",
+    "official_website": "https://www.acetedu.net",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E299": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9986343109",
+    "official_website": "https://www.ghousiaedu.org/",
+    "verification_source": "ghousiaedu.org",
+    "college_type": "Private Unaided"
+  },
+  "E300": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-29725558",
+    "official_website": "https://www.akashiet.com",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E301": {
+    "district": "Ballari",
+    "contact_number": "6364482227, 8050001687",
+    "official_website": "https://www.kishkindauniversity.edu.in",
+    "verification_source": "kishkindauniversity.edu.in",
+    "college_type": "Private University"
+  },
+  "E302": {
+    "district": "Bengaluru Rural",
+    "contact_number": "7303399000",
+    "official_website": "https://www.amity.edu/bengaluru/",
+    "verification_source": "amity.edu/bengaluru",
+    "college_type": "Private University"
+  },
+  "E303": {
+    "district": "Davanagere",
+    "contact_number": "08192-233345",
+    "official_website": "https://www.gmu.ac.in",
+    "verification_source": "gmu.ac.in",
+    "college_type": "Private University"
+  },
+  "E304": {
+    "district": "Belagavi",
+    "contact_number": "0831-2001994",
+    "official_website": "https://ambit.edu.in/",
+    "verification_source": "ambit.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E305": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26603591",
+    "official_website": "https://drhnnce.org.in/",
+    "verification_source": "drhnnce.org.in",
+    "college_type": "Private Unaided"
+  },
+  "E306": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-31233107, 8550855092",
+    "official_website": "https://chanakyauniversity.edu.in",
+    "verification_source": "chanakyauniversity.edu.in",
+    "college_type": "Private University"
+  },
+  "E307": {
+    "district": "Mysuru",
+    "contact_number": "0821-2440041",
+    "official_website": "https://www.set.edu.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E308": {
+    "district": "Chikkaballapur",
+    "contact_number": "0831-2498225, 0831-2405454",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E309": {
+    "district": "Chikkaballapur",
+    "contact_number": "0831-2498225, 0831-2405454",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E310": {
+    "district": "Hassan",
+    "contact_number": "9964202910",
+    "official_website": "https://gec.karnataka.gov.in/gecarsikere/public/en",
+    "verification_source": "gec.karnataka.gov.in",
+    "college_type": "Government"
+  },
+  "E311": {
+    "district": "Bengaluru Urban",
+    "contact_number": "8860888846",
+    "official_website": "https://rathinamcollege.in",
+    "verification_source": "rathinamcollege.in",
+    "college_type": "Private Unaided"
+  },
+  "E312": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9880053055, 8050024004",
+    "official_website": "https://neit.edu.in",
+    "verification_source": "neit.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E313": {
+    "district": "Bengaluru Rural",
+    "contact_number": "080-28023500, 9606977847",
+    "official_website": "https://harshainstitute.edu.in/",
+    "verification_source": "harshainstitute.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E314": {
+    "district": "Mysuru",
+    "contact_number": "9459451595 / 9659656006",
+    "official_website": "https://ccemysuru.ac.in/",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Private Unaided"
+  },
+  "E315": {
+    "district": "Belagavi",
+    "contact_number": "0831-2498225",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E316": {
+    "district": "Mysuru",
+    "contact_number": "",
+    "official_website": "https://rvu.edu.in",
+    "verification_source": "rvu.edu.in",
+    "college_type": "Private University"
+  },
+  "E317": {
+    "district": "Belagavi",
+    "contact_number": "0831-2498225",
+    "official_website": "https://vtu.ac.in",
+    "verification_source": "vtu.ac.in",
+    "college_type": "Government"
+  },
+  "E318": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-26622130-35",
+    "official_website": "https://bmsuniversity.ac.in",
+    "verification_source": "bmsuniversity.ac.in",
+    "college_type": "Private University"
+  },
+  "E319": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-45366666, 8010004444",
+    "official_website": "https://www.msruas.ac.in",
+    "verification_source": "msruas.ac.in",
+    "college_type": "Private University"
+  },
+  "E320": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-67519000",
+    "official_website": "https://www.kgi.edu.in/",
+    "verification_source": "kgi.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E321": {
+    "district": "Mysuru",
+    "contact_number": "0821-2419361, 0821-2419222",
+    "official_website": "https://uni-mysore.ac.in",
+    "verification_source": "uni-mysore.ac.in",
+    "college_type": "State Public University"
+  },
+  "E322": {
+    "district": "Bengaluru Urban",
+    "contact_number": "",
+    "official_website": "https://cmnit.edu.in/",
+    "verification_source": "cmnit.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E323": {
+    "district": "Dharwad",
+    "contact_number": "0836-2372979, 8123076001",
+    "official_website": "https://futureforgeengineering.com",
+    "verification_source": "futureforgeengineering.com",
+    "college_type": "Private Unaided"
+  },
+  "E324": {
+    "district": "Bengaluru Urban",
+    "contact_number": "080-40819500, 7204083381",
+    "official_website": "https://isbrengineering.in",
+    "verification_source": "isbrengineering.in",
+    "college_type": "Private Unaided"
+  },
+  "E325": {
+    "district": "Bengaluru Urban",
+    "contact_number": "9880717006, 9036226265",
+    "official_website": "https://dhanwantariinstitute.edu.in",
+    "verification_source": "dhanwantariinstitute.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E326": {
+    "district": "Bengaluru Urban",
+    "contact_number": "7022049951, 7022049950",
+    "official_website": "https://krupanidhi.edu.in",
+    "verification_source": "krupanidhi.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E327": {
+    "district": "Belagavi",
+    "contact_number": "",
+    "official_website": "https://www.agmcet.edu.in/",
+    "verification_source": "agmcet.edu.in",
+    "college_type": "Private Unaided"
+  },
+  "E328": {
+    "district": "Vijayapura",
+    "contact_number": "",
+    "official_website": "https://ssngurukul.com/",
+    "verification_source": "ssngurukul.com",
+    "college_type": "Private Unaided"
+  }
+}

@@ -1,0 +1,21 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Extracted large model artifacts (contained in KCET_Trained_Model.zip)
+model_artifacts/
+
+# Build / distribution / editor artifacts
+.dist/
+dist/
+build/
+.vscode/
+.DS_Store
+Thumbs.db
