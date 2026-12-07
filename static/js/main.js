@@ -1,4 +1,219 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const themeOptions = Array.from(document.querySelectorAll("[data-theme-option]"));
+
+    function setTheme(theme, persist) {
+        const selectedTheme = theme === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = selectedTheme;
+        themeOptions.forEach((option) => {
+            option.setAttribute("aria-pressed", String(option.dataset.themeOption === selectedTheme));
+        });
+
+        if (persist) {
+            try {
+                localStorage.setItem("kcet-theme", selectedTheme);
+            } catch (error) {
+                // Keep the active theme usable when browser storage is unavailable.
+            }
+        }
+
+        window.dispatchEvent(new CustomEvent("kcet-theme-change", { detail: selectedTheme }));
+    }
+
+    themeOptions.forEach((option) => {
+        option.addEventListener("click", () => setTheme(option.dataset.themeOption, true));
+    });
+    setTheme(document.documentElement.dataset.theme, false);
+
+    // Historical cutoff analysis on the College Details page
+    const cutoffAnalysis = document.getElementById("historicalCutoffAnalysis");
+    if (cutoffAnalysis) {
+        const courseSelect = document.getElementById("historicalCourseSelect");
+        const yearsMessage = document.getElementById("historicalYears");
+        const trendMessage = document.getElementById("cutoffTrendMessage");
+        const categoryMessage = document.getElementById("cutoffCategoryMessage");
+        const trendWrap = document.getElementById("cutoffTrendChartWrap");
+        const categoryWrap = document.getElementById("cutoffCategoryChartWrap");
+        let trendChart = null;
+        let categoryChart = null;
+
+        function updateChartTheme() {
+            const styles = getComputedStyle(document.documentElement);
+            const text = styles.getPropertyValue("--text").trim();
+            const muted = styles.getPropertyValue("--text-muted").trim();
+            const border = styles.getPropertyValue("--border").trim();
+
+            [trendChart, categoryChart].forEach((chart) => {
+                if (!chart) return;
+                chart.options.color = text;
+                ["x", "y"].forEach((axis) => {
+                    if (!chart.options.scales[axis]) return;
+                    chart.options.scales[axis].ticks.color = muted;
+                    chart.options.scales[axis].grid.color = border;
+                    chart.options.scales[axis].title.color = text;
+                });
+                chart.update("none");
+            });
+        }
+
+        window.addEventListener("kcet-theme-change", updateChartTheme);
+
+        function showTrendMessage(message) {
+            if (trendChart) {
+                trendChart.destroy();
+                trendChart = null;
+            }
+            trendWrap.hidden = true;
+            trendMessage.textContent = message;
+            trendMessage.hidden = false;
+        }
+
+        function showCategoryMessage(message) {
+            if (categoryChart) {
+                categoryChart.destroy();
+                categoryChart = null;
+            }
+            categoryWrap.hidden = true;
+            categoryMessage.textContent = message;
+            categoryMessage.hidden = false;
+        }
+
+        async function loadCutoffAnalysis() {
+            const courseName = courseSelect ? courseSelect.value : "";
+            if (!courseName) {
+                yearsMessage.textContent = "Available historical years: none recorded.";
+                showTrendMessage("Historical data not available for a year-by-year trend.");
+                showCategoryMessage("Historical data not available for this course.");
+                return;
+            }
+
+            trendMessage.textContent = "Loading cutoff data...";
+            trendMessage.hidden = false;
+            categoryMessage.textContent = "Loading cutoff data...";
+            categoryMessage.hidden = false;
+            yearsMessage.textContent = "Checking available historical years...";
+
+            const url = new URL(cutoffAnalysis.dataset.cutoffsUrl, window.location.origin);
+            url.searchParams.set("course", courseName);
+
+            try {
+                const response = await fetch(url, { headers: { Accept: "application/json" } });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || "Unable to load cutoff data.");
+                }
+
+                const availableYears = Array.isArray(data.available_years) ? data.available_years : [];
+                yearsMessage.textContent = availableYears.length
+                    ? `Available historical years: ${availableYears.join(", ")}`
+                    : "Available historical years: none recorded in the source dataset.";
+
+                const yearlyCutoffs = Array.isArray(data.yearly_cutoffs) ? data.yearly_cutoffs : [];
+                if (yearlyCutoffs.length && window.Chart) {
+                    if (trendChart) trendChart.destroy();
+                    trendMessage.hidden = true;
+                    trendWrap.hidden = false;
+                    const categories = [...new Set(yearlyCutoffs.map((item) => item.category))];
+                    trendChart = new Chart(document.getElementById("cutoffTrendChart"), {
+                        type: "line",
+                        data: {
+                            labels: availableYears,
+                            datasets: categories.map((category, index) => ({
+                                label: category,
+                                data: availableYears.map((year) => {
+                                    const row = yearlyCutoffs.find(
+                                        (item) => item.year === year && item.category === category
+                                    );
+                                    return row ? row.cutoff_rank : null;
+                                }),
+                                borderColor: `hsl(${index * 47 + 210}, 68%, 48%)`,
+                                backgroundColor: `hsla(${index * 47 + 210}, 68%, 48%, 0.14)`,
+                                spanGaps: false,
+                                tension: 0.25,
+                            })),
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: { display: true, text: `Yearly cutoff ranks — ${courseName}` },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => `Year: ${items[0].label}`,
+                                        label: (context) =>
+                                            `${courseName} · ${context.dataset.label}: ${context.parsed.y}`,
+                                    },
+                                },
+                            },
+                            scales: {
+                                x: { title: { display: true, text: "Year" } },
+                                y: { title: { display: true, text: "Cutoff rank" } },
+                            },
+                        },
+                    });
+                    updateChartTheme();
+                } else {
+                    showTrendMessage(
+                        "Historical data not available for a year-by-year trend; the source dataset does not record cutoff years."
+                    );
+                }
+
+                const categoryCutoffs = Array.isArray(data.category_cutoffs) ? data.category_cutoffs : [];
+                if (!categoryCutoffs.length) {
+                    showCategoryMessage("Historical data not available for this course.");
+                } else if (!window.Chart) {
+                    showCategoryMessage("The chart library could not be loaded. Please reload to try again.");
+                } else {
+                    if (categoryChart) categoryChart.destroy();
+                    categoryMessage.hidden = true;
+                    categoryWrap.hidden = false;
+                    categoryChart = new Chart(document.getElementById("cutoffCategoryChart"), {
+                        type: "bar",
+                        data: {
+                            labels: categoryCutoffs.map((item) => item.category),
+                            datasets: [{
+                                label: "Actual cutoff rank (year not recorded)",
+                                data: categoryCutoffs.map((item) => item.cutoff_rank),
+                                backgroundColor: "rgba(45, 99, 210, 0.72)",
+                                borderColor: "rgb(45, 99, 210)",
+                                borderWidth: 1,
+                                borderRadius: 5,
+                            }],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: { display: true, text: `Actual cutoff ranks — ${courseName}` },
+                                legend: { display: true },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => `Category: ${items[0].label}`,
+                                        label: (context) =>
+                                            `Cutoff rank: ${context.parsed.y} · ${courseName} · year not recorded`,
+                                    },
+                                },
+                            },
+                            scales: {
+                                x: { title: { display: true, text: "Category" } },
+                                y: { title: { display: true, text: "Cutoff rank" } },
+                            },
+                        },
+                    });
+                    updateChartTheme();
+                }
+            } catch (error) {
+                yearsMessage.textContent = "Historical cutoff data could not be loaded.";
+                showTrendMessage(error.message || "Unable to load historical cutoff data.");
+                showCategoryMessage(error.message || "Unable to load historical cutoff data.");
+            }
+        }
+
+        if (courseSelect) {
+            courseSelect.addEventListener("change", loadCutoffAnalysis);
+        }
+        loadCutoffAnalysis();
+    }
+
     // 1. Course quick-filter on Home Page
     const courseFilter = document.getElementById("course_filter");
     const courseSelect = document.getElementById("course_name");

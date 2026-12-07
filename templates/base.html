@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}KCET College Predictor{% endblock %}</title>
+    <script>
+        (function () {
+            let theme = "light";
+            try {
+                theme = localStorage.getItem("kcet-theme") || "light";
+            } catch (error) {
+                theme = "light";
+            }
+            document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,6 +30,14 @@
             <nav class="main-nav" aria-label="Primary Navigation">
                 <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Predict Colleges</a>
                 <a href="{{ url_for('colleges_directory') }}" class="nav-link {% if request.endpoint == 'colleges_directory' %}active{% endif %}">College Directory</a>
+                <div class="theme-switch" role="group" aria-label="Choose color theme">
+                    <button class="theme-option" type="button" data-theme-option="light" aria-pressed="true">
+                        <span aria-hidden="true">☀</span> Light
+                    </button>
+                    <button class="theme-option" type="button" data-theme-option="dark" aria-pressed="false">
+                        <span aria-hidden="true">☾</span> Dark
+                    </button>
+                </div>
             </nav>
         </div>
     </header>

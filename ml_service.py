@@ -438,6 +438,48 @@ class KCETPredictorService:
             "selected_prediction": selected_prediction,
         }
 
+    def get_historical_cutoffs(self, college_code: str, course_name: str) -> dict | None:
+        """Return recorded cutoff rows for an offered course without inferring years."""
+        with self._connect() as conn:
+            college = conn.execute(
+                "SELECT college_code FROM colleges WHERE college_code = ?",
+                (college_code,),
+            ).fetchone()
+            if college is None:
+                return None
+
+            offered_course = conn.execute(
+                """
+                SELECT course_name
+                FROM college_courses
+                WHERE college_code = ? AND course_name = ?
+                """,
+                (college_code, course_name),
+            ).fetchone()
+            if offered_course is None:
+                return None
+
+            rows = conn.execute(
+                """
+                SELECT category, cutoff_rank
+                FROM cutoffs
+                WHERE college_code = ? AND course_name = ?
+                ORDER BY category
+                """,
+                (college_code, course_name),
+            ).fetchall()
+
+        return {
+            "college_code": college_code,
+            "course_name": course_name,
+            "available_years": [],
+            "yearly_cutoffs": [],
+            "category_cutoffs": [
+                {"category": row["category"], "cutoff_rank": row["cutoff_rank"]}
+                for row in rows
+            ],
+        }
+
     def list_all_colleges(self, search: str = "", district: str = "") -> dict:
         """List all verified colleges in SQLite with optional search and district filter."""
         search_clean = " ".join((search or "").split())

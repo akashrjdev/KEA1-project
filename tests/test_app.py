@@ -101,6 +101,77 @@ def test_college_detail_verified_and_maps(client):
     assert "https://www.google.com/maps/search/?api=1&amp;query=" in html
 
 
+def test_college_detail_includes_historical_cutoff_analysis(client):
+    resp = client.get("/college/E005")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert 'id="historicalCutoffAnalysis"' in html
+    assert 'id="historicalCourseSelect"' in html
+    assert "Cutoff Rank Trend Across Years" in html
+    assert "Cutoff Rank by Category" in html
+    assert "chart.umd.min.js" in html
+
+
+@pytest.mark.parametrize(
+    "college_code,course_name",
+    [
+        ("E005", "COMPUTER SCIENCE AND ENGINEERING"),
+        ("E001", "CIVIL ENGINEERING"),
+        ("E029", "MECHANICAL ENGINEERING"),
+    ],
+)
+def test_cutoff_data_api_matches_database_records(client, college_code, course_name):
+    with sqlite3.connect(ROOT_DIR / "db" / "kcet_colleges.db") as conn:
+        expected = [
+            {"category": category, "cutoff_rank": cutoff_rank}
+            for category, cutoff_rank in conn.execute(
+                """
+                SELECT category, cutoff_rank
+                FROM cutoffs
+                WHERE college_code = ? AND course_name = ?
+                ORDER BY category
+                """,
+                (college_code, course_name),
+            ).fetchall()
+        ]
+
+    resp = client.get(
+        f"/api/college/{college_code}/cutoffs",
+        query_string={"course": course_name},
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["college_code"] == college_code
+    assert data["course_name"] == course_name
+    assert data["category_cutoffs"] == expected
+    assert data["available_years"] == []
+    assert data["yearly_cutoffs"] == []
+
+
+def test_cutoff_data_api_does_not_invent_missing_categories_or_years(client):
+    resp = client.get(
+        "/api/college/E029/cutoffs",
+        query_string={"course": "MECHANICAL ENGINEERING"},
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["category_cutoffs"] == [{"category": "2AG", "cutoff_rank": 144506.0}]
+    assert data["available_years"] == []
+    assert data["yearly_cutoffs"] == []
+
+
+def test_cutoff_data_api_rejects_missing_or_unoffered_course(client):
+    missing_course = client.get("/api/college/E005/cutoffs")
+    assert missing_course.status_code == 400
+    assert missing_course.get_json()["error"] == "A course name is required."
+
+    unoffered_course = client.get(
+        "/api/college/E005/cutoffs",
+        query_string={"course": "NOT AN OFFERED COURSE"},
+    )
+    assert unoffered_course.status_code == 404
+
+
 def test_college_detail_unverified_fields_stay_empty(client):
     resp = client.get("/college/E322")
     assert resp.status_code == 200

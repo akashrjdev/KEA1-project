@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, jsonify, render_template, request
 
 from ml_service import KCETPredictorService
 
@@ -164,6 +164,19 @@ def college_detail(college_code: str):
         selected_course=selected_course,
         selected_category=selected_category,
     )
+
+
+@app.route("/api/college/<college_code>/cutoffs", methods=["GET"])
+def college_cutoff_data(college_code: str):
+    """Return exact stored cutoff records for a college and one of its courses."""
+    course_name = (request.args.get("course") or "").strip()
+    if not course_name:
+        return jsonify({"error": "A course name is required."}), 400
+
+    data = predictor.get_historical_cutoffs(college_code.strip().upper(), course_name)
+    if data is None:
+        return jsonify({"error": "College or offered course not found."}), 404
+    return jsonify(data)
 
 
 @app.route("/colleges", methods=["GET"])

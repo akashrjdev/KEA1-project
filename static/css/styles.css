@@ -1,24 +1,64 @@
 :root {
-    --bg: #f4f7fb;
-    --surface: #ffffff;
-    --surface-muted: #f8fafc;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --border: #e2e8f0;
-    --primary: #1d4ed8;
-    --primary-dark: #1e40af;
-    --primary-soft: #eff6ff;
-    --accent: #0f766e;
-    --safe-bg: #dcfce7;
+    color-scheme: light;
+    --bg: #F5F7FB;
+    --surface: #FFFFFF;
+    --surface-muted: #F5F7FB;
+    --input-bg: #F5F7FB;
+    --text: #173B70;
+    --text-muted: #666666;
+    --border: #D7DEE9;
+    --primary: #1D4ED8;
+    --primary-dark: #1E40AF;
+    --primary-button-text: #FFFFFF;
+    --primary-soft: #E8F0FF;
+    --accent: #0F766E;
+    --safe-bg: #DCFCE7;
     --safe-fg: #166534;
-    --likely-bg: #dbeafe;
-    --likely-fg: #1e40af;
-    --stretch-bg: #fef3c7;
-    --stretch-fg: #92400e;
-    --error-bg: #fee2e2;
-    --error-fg: #991b1b;
+    --likely-bg: #DBEAFE;
+    --likely-fg: #1E40AF;
+    --stretch-bg: #FEF3C7;
+    --stretch-fg: #92400E;
+    --error-bg: #FEE2E2;
+    --error-fg: #991B1B;
+    --focus-ring: #93C5FD;
+    --table-hover: #F8FBFF;
+    --highlight-bg: #EFF6FF;
+    --code-bg: #F1F5F9;
+    --hero-start: #EEF4FF;
+    --control-border: #CBD5E1;
     --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     --radius: 12px;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121826;
+    --surface: #1F2937;
+    --surface-muted: #273244;
+    --input-bg: #374151;
+    --text: #FFFFFF;
+    --text-muted: #D1D5DB;
+    --border: #4B5563;
+    --primary: #93B4FF;
+    --primary-dark: #B5CCFF;
+    --primary-button-text: #121826;
+    --primary-soft: #293B59;
+    --accent: #5EEAD4;
+    --safe-bg: #163B2A;
+    --safe-fg: #86EFAC;
+    --likely-bg: #1E3556;
+    --likely-fg: #BFDBFE;
+    --stretch-bg: #493A1B;
+    --stretch-fg: #FDE68A;
+    --error-bg: #4B252B;
+    --error-fg: #FCA5A5;
+    --focus-ring: #93B4FF;
+    --table-hover: #273244;
+    --highlight-bg: #293B59;
+    --code-bg: #273244;
+    --hero-start: #1B2A42;
+    --control-border: #4B5563;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
 }
 
 *, *::before, *::after {
@@ -72,7 +112,7 @@ body {
 
 .brand-badge {
     background: var(--primary);
-    color: #fff;
+    color: var(--primary-button-text);
     padding: 0.25rem 0.6rem;
     border-radius: 6px;
     font-size: 0.85rem;
@@ -81,6 +121,7 @@ body {
 
 .main-nav {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
 }
 
@@ -98,6 +139,40 @@ body {
     color: var(--primary);
 }
 
+.theme-switch {
+    display: inline-flex;
+    gap: 0.15rem;
+    padding: 0.2rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-muted);
+}
+
+.theme-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.55rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.theme-option[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+.theme-option:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
 /* Main */
 .main-content {
     flex: 1;
@@ -113,7 +188,7 @@ body {
 /* Hero & Form */
 .hero-section {
     padding: 2.5rem 0 1.5rem;
-    background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+    background: linear-gradient(180deg, var(--hero-start) 0%, var(--bg) 100%);
 }
 
 .hero-grid {
@@ -207,22 +282,24 @@ body {
 .form-group select,
 .filter-controls input,
 .filter-controls select,
-.inline-cat-form select {
+.inline-cat-form select,
+.cutoff-course-select select {
     width: 100%;
     padding: 0.65rem 0.8rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--control-border);
     border-radius: 8px;
     font-size: 0.95rem;
     font-family: inherit;
-    background: #fff;
+    background: var(--input-bg);
     color: var(--text);
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .filter-controls input:focus,
-.filter-controls select:focus {
-    outline: 2px solid #93c5fd;
+.filter-controls select:focus,
+.cutoff-course-select select:focus {
+    outline: 2px solid var(--focus-ring);
     border-color: var(--primary);
 }
 
@@ -255,7 +332,7 @@ body {
 
 .btn-primary {
     background: var(--primary);
-    color: #fff;
+    color: var(--primary-button-text);
 }
 
 .btn-primary:hover {
@@ -269,7 +346,7 @@ body {
 }
 
 .btn-secondary:hover {
-    background: #e2e8f0;
+    background: var(--border);
 }
 
 .btn-full {
@@ -407,7 +484,7 @@ body {
 
 .count-box {
     background: var(--primary-soft);
-    border: 1px solid #bfdbfe;
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 0.65rem 1rem;
     text-align: center;
@@ -522,16 +599,16 @@ body {
 }
 
 .results-table tbody tr:hover {
-    background: #f8fbff;
+    background: var(--table-hover);
 }
 
 .highlight-row {
-    background: #eff6ff;
+    background: var(--highlight-bg);
 }
 
 .code-pill {
     display: inline-block;
-    background: #f1f5f9;
+    background: var(--code-bg);
     border: 1px solid var(--border);
     padding: 0.2rem 0.5rem;
     border-radius: 6px;
@@ -712,6 +789,86 @@ body {
     color: var(--text-muted);
 }
 
+.cutoff-analysis {
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.cutoff-analysis-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.cutoff-analysis-header h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.3rem;
+}
+
+.cutoff-analysis-header p,
+.chart-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.cutoff-course-select {
+    display: grid;
+    gap: 0.4rem;
+    min-width: min(100%, 340px);
+}
+
+.cutoff-course-select label {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.cutoff-course-select select {
+    width: 100%;
+}
+
+.cutoff-years {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.cutoff-analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.cutoff-chart-panel {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+}
+
+.cutoff-chart-panel h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+}
+
+.cutoff-chart-wrap {
+    position: relative;
+    height: 320px;
+    margin-top: 0.75rem;
+}
+
+.chart-message {
+    margin-top: 0.85rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
 .map-header {
     display: flex;
     justify-content: space-between;
@@ -806,7 +963,8 @@ body {
 /* Responsive Breakpoints: Laptop, Tablet, Mobile */
 @media (max-width: 980px) {
     .hero-grid,
-    .detail-grid {
+    .detail-grid,
+    .cutoff-analysis-grid {
         grid-template-columns: 1fr;
     }
 
@@ -821,6 +979,10 @@ body {
 }
 
 @media (max-width: 720px) {
+    .main-nav {
+        flex-wrap: wrap;
+    }
+
     .metrics-grid {
         grid-template-columns: 1fr;
     }
@@ -834,6 +996,19 @@ body {
     .info-row {
         grid-template-columns: 1fr;
         gap: 0.2rem;
+    }
+
+    .cutoff-analysis-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cutoff-course-select {
+        min-width: 0;
+    }
+
+    .cutoff-chart-wrap {
+        height: 280px;
     }
 
     .results-table thead {

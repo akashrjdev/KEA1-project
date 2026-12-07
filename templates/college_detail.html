@@ -153,6 +153,51 @@
             </div>
         </div>
 
+        {% set analysis_course = selected_course if selected_course in details.offered_courses else (details.offered_courses[0] if details.offered_courses else '') %}
+        <section
+            class="card cutoff-analysis"
+            id="historicalCutoffAnalysis"
+            data-cutoffs-url="{{ url_for('college_cutoff_data', college_code=col.college_code) }}"
+        >
+            <div class="cutoff-analysis-header">
+                <div>
+                    <span class="eyebrow">Historical KCET Cutoff Analysis</span>
+                    <h2>Course-wise Cutoff Analysis</h2>
+                    <p>Select an offered course to compare the actual cutoff ranks recorded for this college.</p>
+                </div>
+                <div class="cutoff-course-select">
+                    <label for="historicalCourseSelect">Course / Engineering Branch</label>
+                    <select id="historicalCourseSelect" {% if not details.offered_courses %}disabled{% endif %}>
+                        {% for course in details.offered_courses %}
+                        <option value="{{ course }}" {% if course == analysis_course %}selected{% endif %}>{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <p class="cutoff-years" id="historicalYears" aria-live="polite">Checking available historical years...</p>
+
+            <div class="cutoff-analysis-grid">
+                <article class="cutoff-chart-panel">
+                    <h3>Cutoff Rank Trend Across Years</h3>
+                    <p class="chart-note">A year-by-year trend is shown only when the source contains year-tagged records.</p>
+                    <div class="chart-message" id="cutoffTrendMessage" role="status">Loading cutoff data...</div>
+                    <div class="cutoff-chart-wrap" id="cutoffTrendChartWrap" hidden>
+                        <canvas id="cutoffTrendChart" aria-label="Historical cutoff rank trend by year" role="img"></canvas>
+                    </div>
+                </article>
+
+                <article class="cutoff-chart-panel">
+                    <h3>Cutoff Rank by Category</h3>
+                    <p class="chart-note">Only categories with a recorded cutoff are included.</p>
+                    <div class="chart-message" id="cutoffCategoryMessage" role="status">Loading cutoff data...</div>
+                    <div class="cutoff-chart-wrap" id="cutoffCategoryChartWrap" hidden>
+                        <canvas id="cutoffCategoryChart" aria-label="Actual cutoff rank comparison by category" role="img"></canvas>
+                    </div>
+                </article>
+            </div>
+        </section>
+
         <div class="card branches-card">
             <div class="branches-header">
                 <div>
@@ -215,4 +260,8 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 {% endblock %}
