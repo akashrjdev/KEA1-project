@@ -47,6 +47,8 @@ def test_home_page(client):
     resp = client.get("/")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
+    assert 'data-theme-option="light"' in html
+    assert 'data-theme-option="dark"' in html
     assert "Student Prediction Form" in html
     assert 'name="kcet_rank"' in html
     assert 'name="category"' in html
