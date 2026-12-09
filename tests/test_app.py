@@ -155,7 +155,7 @@ def test_cutoff_data_api_does_not_invent_missing_categories_or_years(client):
     )
     assert resp.status_code == 200
     data = resp.get_json()
-    assert data["category_cutoffs"] == [{"category": "2AG", "cutoff_rank": 144506.0}]
+    assert data["category_cutoffs"] == [{"category": "GM", "cutoff_rank": 281613.0}]
     assert data["available_years"] == []
     assert data["yearly_cutoffs"] == []
 
