@@ -195,6 +195,36 @@ def test_colleges_directory(client):
     assert "E022" in html
 
 
+def test_college_directory_filters_by_district_and_type(client):
+    results = predictor.list_all_colleges(
+        district=" mysuru ", college_type="private unaided"
+    )
+    assert results["colleges"]
+    assert all(college["district"] == "Mysuru" for college in results["colleges"])
+    assert all(
+        college["college_type"] == "Private Unaided"
+        for college in results["colleges"]
+    )
+
+    resp = client.get("/colleges?district=mysuru&college_type=private+unaided")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert '<option value="Mysuru" selected>' in html
+    assert '<option value="Private Unaided" selected>' in html
+    rows = re.findall(
+        r'<tr data-college-type="([^"]*)" data-district="([^"]*)"', html
+    )
+    assert rows
+    assert set(rows) == {("Private Unaided", "Mysuru")}
+
+
+def test_college_directory_shows_empty_filter_state(client):
+    resp = client.get("/colleges?college_type=No+Matching+Type")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert "No colleges match the selected filters" in html
+
+
 @pytest.mark.parametrize(
     "rank,category,course",
     [

@@ -184,13 +184,18 @@ def colleges_directory():
     """Browse all 242 verified KCET engineering colleges."""
     search = (request.args.get("q") or "").strip()
     district = (request.args.get("district") or "").strip()
-    data = predictor.list_all_colleges(search=search, district=district)
+    college_type = (request.args.get("college_type") or "").strip()
+    data = predictor.list_all_colleges(
+        search=search, district=district, college_type=college_type
+    )
     return render_template(
         "colleges.html",
         colleges=data["colleges"],
         districts=data["districts"],
+        college_types=data["college_types"],
         search=search,
         selected_district=district,
+        selected_college_type=college_type,
     )
 
 

@@ -544,7 +544,7 @@ body {
 
 .directory-filter {
     margin-top: 1rem;
-    grid-template-columns: 2fr 1fr auto auto;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
 }
 
 .filter-controls .filter-input {

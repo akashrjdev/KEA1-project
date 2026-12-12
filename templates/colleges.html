@@ -23,16 +23,23 @@
                 <select name="district" aria-label="Filter by district">
                     <option value="">All Districts</option>
                     {% for d in districts %}
-                    <option value="{{ d }}" {% if d == selected_district %}selected{% endif %}>{{ d }}</option>
+                    <option value="{{ d }}" {% if d|lower == selected_district|lower %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+                <select name="college_type" aria-label="Filter by college type">
+                    <option value="">All College Types</option>
+                    {% for college_type in college_types %}
+                    <option value="{{ college_type }}" {% if college_type|lower == selected_college_type|lower %}selected{% endif %}>{{ college_type }}</option>
                     {% endfor %}
                 </select>
                 <button type="submit" class="btn btn-primary">Filter</button>
-                {% if search or selected_district %}
+                {% if search or selected_district or selected_college_type %}
                 <a href="{{ url_for('colleges_directory') }}" class="btn btn-secondary">Reset</a>
                 {% endif %}
             </form>
         </div>
 
+        {% if colleges %}
         <div class="table-wrap card">
             <table class="results-table">
                 <thead>
@@ -40,13 +47,14 @@
                         <th>Code</th>
                         <th>College Name</th>
                         <th>City / District</th>
+                        <th>College Type</th>
                         <th>Branches</th>
                         <th>Website</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for col in colleges %}
-                    <tr>
+                    <tr data-college-type="{{ col.college_type }}" data-district="{{ col.district }}">
                         <td data-label="Code"><span class="code-pill">{{ col.college_code }}</span></td>
                         <td data-label="College Name">
                             <a href="{{ url_for('college_detail', college_code=col.college_code) }}" class="college-link">
@@ -59,6 +67,7 @@
                             <div class="cell-sub">{{ col.district }} Dist.</div>
                             {% endif %}
                         </td>
+                        <td data-label="College Type">{{ col.college_type }}</td>
                         <td data-label="Branches">{{ col.branch_count }}</td>
                         <td data-label="Website">
                             {% if col.official_website and (col.official_website.startswith('https://') or col.official_website.startswith('http://')) %}
@@ -72,6 +81,12 @@
                 </tbody>
             </table>
         </div>
+        {% else %}
+        <div class="card empty-state">
+            <h3>No colleges match the selected filters</h3>
+            <p>Try a different district or college type, or reset the filters.</p>
+        </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

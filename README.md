@@ -7,7 +7,7 @@ A Flask web application that predicts Karnataka CET (KCET) engineering college c
 - **Student Input Form:** Enter your **KCET Rank**, select your **Category** (`33` KCET categories), and choose your preferred **Course Name** (`150` engineering courses with instant search filtering).
 - **Prediction Results:** Clearly distinguishes **Model Predicted Cutoff (Random Forest)** from **Actual Historical Cutoff (KEA Dataset)** with `Safe`, `Likely`, and `Stretch` suitability indicators, plus live filtering and sorting.
 - **College Details Page:** Click any college name to view its KCET code, offered engineering branches, location, city, district, complete address, verified contact number, official website link, and an embedded keyless **Google Maps** location marker + direct map link.
-- **College Directory:** Browse and filter all `242` engineering colleges by name, code, city, or district.
+- **College Directory:** Browse and filter all `242` engineering colleges by name, code, city, district, or verified college type.
 
 ## Project Structure
 

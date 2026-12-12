@@ -480,10 +480,13 @@ class KCETPredictorService:
             ],
         }
 
-    def list_all_colleges(self, search: str = "", district: str = "") -> dict:
-        """List all verified colleges in SQLite with optional search and district filter."""
+    def list_all_colleges(
+        self, search: str = "", district: str = "", college_type: str = ""
+    ) -> dict:
+        """List verified colleges with optional search, district, and type filters."""
         search_clean = " ".join((search or "").split())
         district_clean = " ".join((district or "").split())
+        type_clean = " ".join((college_type or "").split())
         with self._connect() as conn:
             districts = [
                 r["district"]
@@ -513,5 +516,24 @@ class KCETPredictorService:
                 query += " AND LOWER(TRIM(COALESCE(c.district, ''))) = LOWER(TRIM(?))"
                 params.append(district_clean)
             query += " GROUP BY c.college_code ORDER BY c.college_code"
-            colleges = [dict(r) for r in conn.execute(query, params).fetchall()]
-        return {"colleges": colleges, "districts": districts}
+            colleges = []
+            for row in conn.execute(query, params).fetchall():
+                college = dict(row)
+                college["college_type"] = self.college_types.get(
+                    college["college_code"], ""
+                ).strip()
+                if (
+                    type_clean
+                    and college["college_type"].casefold() != type_clean.casefold()
+                ):
+                    continue
+                colleges.append(college)
+
+        college_types = sorted(
+            {college_type for college_type in self.college_types.values() if college_type}
+        )
+        return {
+            "colleges": colleges,
+            "districts": districts,
+            "college_types": college_types,
+        }
