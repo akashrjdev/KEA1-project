@@ -41,24 +41,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const text = styles.getPropertyValue("--text").trim();
             const muted = styles.getPropertyValue("--text-muted").trim();
             const border = styles.getPropertyValue("--border").trim();
-            const surface = styles.getPropertyValue("--surface").trim();
 
             [trendChart, categoryChart].forEach((chart) => {
                 if (!chart) return;
                 chart.options.color = text;
-                if (chart.options.plugins.title) {
-                    chart.options.plugins.title.color = text;
-                }
-                if (chart.options.plugins.legend) {
-                    chart.options.plugins.legend.labels.color = text;
-                }
-                if (chart.options.plugins.tooltip) {
-                    chart.options.plugins.tooltip.backgroundColor = surface;
-                    chart.options.plugins.tooltip.titleColor = text;
-                    chart.options.plugins.tooltip.bodyColor = text;
-                    chart.options.plugins.tooltip.borderColor = border;
-                    chart.options.plugins.tooltip.borderWidth = 1;
-                }
                 ["x", "y"].forEach((axis) => {
                     if (!chart.options.scales[axis]) return;
                     chart.options.scales[axis].ticks.color = muted;
@@ -178,12 +164,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     showCategoryMessage("The chart library could not be loaded. Please reload to try again.");
                 } else {
                     if (categoryChart) categoryChart.destroy();
-                    categoryCutoffs.sort(
-                        (a, b) => a.cutoff_rank - b.cutoff_rank || a.category.localeCompare(b.category)
-                    );
                     categoryMessage.hidden = true;
                     categoryWrap.hidden = false;
-                    categoryWrap.style.height = `${Math.max(320, categoryCutoffs.length * 30 + 100)}px`;
                     categoryChart = new Chart(document.getElementById("cutoffCategoryChart"), {
                         type: "bar",
                         data: {
@@ -195,13 +177,11 @@ document.addEventListener("DOMContentLoaded", function () {
                                 borderColor: "rgb(45, 99, 210)",
                                 borderWidth: 1,
                                 borderRadius: 5,
-                                maxBarThickness: 20,
                             }],
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            indexAxis: "y",
                             plugins: {
                                 title: { display: true, text: `Actual cutoff ranks — ${courseName}` },
                                 legend: { display: true },
@@ -214,17 +194,8 @@ document.addEventListener("DOMContentLoaded", function () {
                                 },
                             },
                             scales: {
-                                x: {
-                                    beginAtZero: true,
-                                    title: {
-                                        display: true,
-                                        text: "Cutoff rank (lower is more competitive)",
-                                    },
-                                },
-                                y: {
-                                    reverse: true,
-                                    title: { display: true, text: "Category" },
-                                },
+                                x: { title: { display: true, text: "Category" } },
+                                y: { title: { display: true, text: "Cutoff rank" } },
                             },
                         },
                     });

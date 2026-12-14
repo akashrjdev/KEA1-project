@@ -125,4 +125,13 @@
         </div>
     </div>
 </section>
+
+{% set chat_endpoint = url_for('general_chat_message') %}
+{% set chat_college_code = '' %}
+{% set chat_college_name = '' %}
+{% set chat_selected_course = '' %}
+{% set chat_selected_category = '' %}
+<div class="container">
+{% include "_chatbot.html" %}
+</div>
 {% endblock %}

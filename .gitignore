@@ -3,6 +3,11 @@
 venv/
 env/
 
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
 # Python bytecode & caches
 __pycache__/
 *.py[cod]

@@ -258,6 +258,13 @@
                 </table>
             </div>
         </div>
+
+        {% set chat_endpoint = url_for('college_chat_message', college_code=col.college_code) %}
+        {% set chat_college_code = col.college_code %}
+        {% set chat_college_name = col.college_name %}
+        {% set chat_selected_course = selected_course %}
+        {% set chat_selected_category = selected_category %}
+        {% include "_chatbot.html" %}
     </div>
 </section>
 {% endblock %}
