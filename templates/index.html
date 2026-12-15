@@ -45,21 +45,22 @@
             </div>
             {% endif %}
 
-            <form action="{{ url_for('predict') }}" method="POST" class="predict-form" id="predictForm">
+            <form action="{{ url_for('predict') }}" method="POST" class="predict-form" id="predictForm" novalidate>
                 <div class="form-group">
                     <label for="kcet_rank">1. KCET Rank</label>
                     <input
                         type="number"
                         id="kcet_rank"
                         name="kcet_rank"
+                        inputmode="numeric"
                         min="1"
                         max="1000000"
                         step="1"
+                        aria-describedby="rankHelp"
                         placeholder="e.g. 12500"
                         value="{{ form_values.kcet_rank if form_values else '' }}"
-                        required
                     >
-                    <small class="help-text">Enter a positive integer between 1 and 1,000,000.</small>
+                    <small class="help-text" id="rankHelp">Enter a whole number from 1 to 1,000,000.</small>
                 </div>
 
                 <div class="form-group">
@@ -126,12 +127,4 @@
     </div>
 </section>
 
-{% set chat_endpoint = url_for('general_chat_message') %}
-{% set chat_college_code = '' %}
-{% set chat_college_name = '' %}
-{% set chat_selected_course = '' %}
-{% set chat_selected_category = '' %}
-<div class="container">
-{% include "_chatbot.html" %}
-</div>
 {% endblock %}

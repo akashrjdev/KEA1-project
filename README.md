@@ -7,9 +7,8 @@ A Flask web application that predicts Karnataka CET (KCET) engineering college c
 - **Student Input Form:** Enter your **KCET Rank**, select your **Category** (`33` KCET categories), and choose your preferred **Course Name** (`150` engineering courses with instant search filtering).
 - **Prediction Results:** Clearly distinguishes **Model Predicted Cutoff (Random Forest)** from **Actual Historical Cutoff (KEA Dataset)** with `Safe`, `Likely`, and `Stretch` suitability indicators, plus live filtering and sorting.
 - **College Details Page:** Click any college name to view its KCET code, offered engineering branches, location, city, district, complete address, verified contact number, official website link, and an embedded keyless **Google Maps** location marker + direct map link.
+- **Course-wise Fee Details:** Looks up fee records by college, offered course, verified admission category/quota, and academic year. It calculates totals only when both components are present, and preserves totals reported directly by official sources.
 - **College Directory:** Browse and filter all `242` engineering colleges by name, code, city, or district.
-- **AI KCET Assistant:** Ask general admission and engineering questions on the home page, or ask questions grounded in the selected college's directory, offered-course, and cutoff records on its detail page. Responses are generated through OpenAI and include retrieved source labels/links.
-- **Grounding limits:** Cutoff rows in the current SQLite database do not contain a year; the assistant says so and does not present them as current-year cutoffs. No KEA admission documents are bundled, so current eligibility/counselling rules and unsaved college facts are reported as unavailable rather than guessed.
 
 ## Project Structure
 
@@ -18,16 +17,17 @@ A Flask web application that predicts Karnataka CET (KCET) engineering college c
 ├── kcet_2026_cleaned_cutoff_dataset(1).csv # Original KCET cutoff dataset (20,978 rows)
 ├── app.py                                  # Flask web server and routes
 ├── ml_service.py                           # Read-only Random Forest inference service
-├── chatbot_service.py                      # OpenAI chat completion integration
-├── rag_service.py                          # Structured SQLite retrieval for chatbot context
+├── fee_service.py                          # Verified college-course fee retrieval
 ├── requirements.txt                        # Python dependencies (pinned scikit-learn==1.6.1)
 ├── db/
 │   ├── schema.sql                          # SQLite schema
+│   ├── migrate_college_course_fees.py       # Safe, backed-up fee-table migration
+│   ├── migrations/                          # Additive SQLite migrations
 │   ├── build_db.py                         # Database builder from CSV + verified metadata
 │   ├── verified_metadata.json              # Verified college districts, phones, and websites
 │   └── kcet_colleges.db                    # SQLite database (242 colleges, 1,665 offered pairs)
 ├── templates/                              # Responsive Jinja2 HTML templates
-├── static/                                 # CSS and JavaScript assets, including chatbot UI
+├── static/                                 # CSS and JavaScript assets
 └── tests/
     └── test_app.py                         # Pytest integration & safety suite
 ```
@@ -41,33 +41,34 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-2. **Configure the OpenAI API key in the server's environment** (never in HTML or JavaScript):
-
-```powershell
-$env:OPENAI_API_KEY = "your-key"
-$env:OPENAI_MODEL = "gpt-4o-mini" # Optional; defaults to gpt-4o-mini
-```
-
-Set these variables in the same PowerShell session that starts Flask. In deployment, use the hosting provider's secret/environment-variable manager. Do not commit the key. If `OPENAI_API_KEY` is absent, chat requests return a configuration error; there is no canned-answer fallback.
-
-3. **Extract the pre-trained model files into `model_artifacts/`:**
+2. **If model files are missing, extract only files that are not already present:**
 
 (`model_artifacts/` is excluded from Git because `kcet_random_forest.pkl` is `291.52 MB`; all required files are stored inside `KCET_Trained_Model.zip`.)
 
 ```powershell
-.\.venv\Scripts\python.exe -c "import zipfile, os; os.makedirs('model_artifacts', exist_ok=True); zipfile.ZipFile('KCET_Trained_Model.zip').extractall('model_artifacts')"
+.\.venv\Scripts\python.exe -c "import pathlib, zipfile; root=pathlib.Path('model_artifacts'); root.mkdir(parents=True, exist_ok=True); archive=zipfile.ZipFile('KCET_Trained_Model.zip'); [archive.extract(item, root) for item in archive.infolist() if not (root/item.filename).exists()]"
 ```
 
-*(Optional)* If you ever need to rebuild `db/kcet_colleges.db` from the CSV and verified metadata:
+If `db/kcet_colleges.db` is missing, create it from the CSV and verified metadata:
 
 ```powershell
 .\.venv\Scripts\python.exe db\build_db.py
 ```
 
+The builder refuses to overwrite an existing SQLite database.
+
+For an existing database, add the fee table without rebuilding or replacing any records:
+
+```powershell
+.\.venv\Scripts\python.exe db\migrate_college_course_fees.py
+```
+
+The migration creates a SQLite backup under `db/backups/` before changing the schema or adding fee records. The project includes source-backed 2026–27 provisional fee records for E274 and E235 from KEA's official fee schedule. E235 uses the schedule's Private / Deemed Universities group, based on the verified college-type metadata. Published totals are shown as provisional; tuition remains unavailable where the notice does not publish a complete breakdown. No management-quota fees are included.
+
 ## Running Tests
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests\test_app.py -v
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ## Running the Website
@@ -77,15 +78,3 @@ Set these variables in the same PowerShell session that starts Flask. In deploym
 ```
 
 Then open **http://127.0.0.1:5000** in your browser.
-
-## Chatbot retrieval and testing
-
-The chatbot uses parameterized SQL against the existing `colleges`, `college_courses`, `courses`, and `cutoffs` tables. A college-detail request is scoped by the college code in its URL; course and category references in recent turns resolve follow-up cutoff questions against that same college. The homepage retrieves the general course/category inventory and only uses a college when the student explicitly identifies one. Retrieved records and official college website URLs are supplied to OpenAI as context, and source references are displayed beneath responses. This repository contains no official KEA procedure documents or unstructured college documents, so document/vector search is not enabled and the assistant does not invent admission rules. No prediction code, database records, or model artifacts are changed by chat.
-
-Run the integration tests, including mocked provider success/error cases:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests\test_app.py tests\test_chatbot.py -v
-```
-
-For a live chat test, configure `OPENAI_API_KEY`, run the app, open the homepage or a `/college/<college_code>` page, and ask about courses or cutoff records. The API key is used only by the Flask server.

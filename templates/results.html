@@ -37,6 +37,9 @@
                 <span class="legend-item"><span class="badge badge-likely">Likely</span> Predicted or actual cutoff &ge; your rank</span>
                 <span class="legend-note">Click any college name to view full campus info, phone, website, and Google Maps location.</span>
             </div>
+            <p class="guidance-results-link">
+                <a class="inline-link" href="{{ url_for('counselling_guidance', rank=student_rank, category=category, course=course_name) }}">Understand your results with KCET Counselling Guidance &rarr;</a>
+            </p>
         </div>
 
         {% if results.eligible or total_eligible > 0 %}

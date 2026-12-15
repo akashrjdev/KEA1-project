@@ -47,14 +47,33 @@ def test_home_page(client):
     resp = client.get("/")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
-    assert 'data-theme-option="light"' in html
-    assert 'data-theme-option="dark"' in html
+    assert 'data-theme="dark"' in html
+    assert "theme-option" not in html
+    assert "Light" not in html
     assert "Student Prediction Form" in html
     assert 'name="kcet_rank"' in html
+    assert 'type="number"' in html
+    assert 'inputmode="numeric"' in html
+    assert 'min="1"' in html
+    assert 'max="1000000"' in html
+    assert 'step="1"' in html
+    assert 'id="predictForm" novalidate' in html
+    rank_field = re.search(r'<input(?=[^>]*id="kcet_rank")[^>]*>', html, re.DOTALL)
+    assert rank_field
+    assert "maxlength" not in rank_field.group().lower()
     assert 'name="category"' in html
     assert 'name="course_name"' in html
     assert "Predict Suitable Colleges" in html
     assert "75.51%" in html
+    assert "kcetChatbot" not in html
+    assert "chatbot.js" not in html
+    assert "/api/chat/" not in html
+
+
+def test_favicon_is_served(client):
+    response = client.get("/static/favicon.svg")
+    assert response.status_code == 200
+    assert response.mimetype == "image/svg+xml"
 
 
 def test_predict_valid_submission(client):
@@ -89,6 +108,98 @@ def test_predict_invalid_inputs_return_400(client):
     assert "Please select a valid KCET category" in html
 
 
+@pytest.mark.parametrize(
+    "rank,expected_message",
+    [
+        ("", "Please enter your KCET rank."),
+        ("0", "KCET rank must be between 1 and 1,000,000."),
+        ("-1", "KCET rank must be between 1 and 1,000,000."),
+        ("1000001", "KCET rank must be between 1 and 1,000,000."),
+        ("abc", "KCET rank must be a whole number."),
+        ("10,00", "KCET rank must be a whole number."),
+        ("10.5", "KCET rank must be a whole number."),
+    ],
+)
+def test_predict_rank_invalid_values_show_clear_errors(client, rank, expected_message):
+    response = client.post(
+        "/predict",
+        data={
+            "kcet_rank": rank,
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+    assert response.status_code == 400
+    assert expected_message in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize(
+    "rank,displayed_rank",
+    [
+        ("10000", "10,000"),
+        ("10,000", "10,000"),
+        ("1", "1"),
+        ("1000000", "1,000,000"),
+    ],
+)
+def test_predict_accepts_valid_rank_formats_and_boundaries(client, rank, displayed_rank):
+    response = client.post(
+        "/predict",
+        data={
+            "kcet_rank": rank,
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+    assert response.status_code == 200
+    assert f"KCET Rank:</strong> {displayed_rank}" in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize(
+    "rank,displayed_rank",
+    [
+        ("12500", "12,500"),
+        ("25000", "25,000"),
+        ("45000", "45,000"),
+        ("100000", "100,000"),
+    ],
+)
+def test_predict_passes_complete_rank_to_model(client, monkeypatch, rank, displayed_rank):
+    received_ranks = []
+    predict_colleges = predictor.predict_colleges
+
+    def record_rank(**kwargs):
+        received_ranks.append(kwargs["student_rank"])
+        return predict_colleges(**kwargs)
+
+    monkeypatch.setattr(predictor, "predict_colleges", record_rank)
+    response = client.post(
+        "/predict",
+        data={
+            "kcet_rank": rank,
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+
+    assert response.status_code == 200
+    assert received_ranks == [int(rank)]
+    assert f"KCET Rank:</strong> {displayed_rank}" in response.get_data(as_text=True)
+
+
+def test_invalid_rank_is_preserved_in_form(client):
+    response = client.post(
+        "/predict",
+        data={
+            "kcet_rank": "not-a-rank",
+            "category": "GM",
+            "course_name": "COMPUTER SCIENCE AND ENGINEERING",
+        },
+    )
+    assert response.status_code == 400
+    assert 'value="not-a-rank"' in response.get_data(as_text=True)
+
+
 def test_college_detail_verified_and_maps(client):
     resp = client.get(
         "/college/E005?course=COMPUTER+SCIENCE+AND+ENGINEERING&category=GM&rank=10000"
@@ -101,6 +212,127 @@ def test_college_detail_verified_and_maps(client):
     assert "https://maps.google.com/maps?q=" in html
     assert "output=embed" in html
     assert "https://www.google.com/maps/search/?api=1&amp;query=" in html
+    assert "kcetChatbot" not in html
+    assert "Available historical years:" not in html
+    assert "A year-by-year trend is shown" not in html
+    assert "Historical data not available for a year-by-year trend" not in html
+
+
+@pytest.mark.parametrize(
+    "path,method",
+    [
+        ("/api/chat/messages", "post"),
+        ("/api/chat/college/E005/messages", "post"),
+        ("/api/chat/college/E005/context", "get"),
+        ("/api/chat/history", "delete"),
+    ],
+)
+def test_chatbot_api_routes_removed(client, path, method):
+    response = getattr(client, method)(path)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/",
+        "/colleges",
+        "/college/E005",
+        "/counselling-guidance",
+    ],
+)
+def test_dark_theme_is_permanent_on_every_main_page(client, path):
+    response = client.get(path)
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'data-theme="dark"' in html
+    assert 'name="color-scheme" content="dark"' in html
+    assert "theme-option" not in html
+    assert 'data-theme-option=' not in html
+
+
+def test_counselling_guidance_page_contains_all_sections_and_document_checklist(client):
+    response = client.get("/counselling-guidance")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    for section_id in (
+        "overview",
+        "process",
+        "college-selection",
+        "option-entry",
+        "documents",
+        "categories",
+        "rounds",
+        "historical-cutoffs",
+        "comparison",
+        "fees-scholarships",
+        "notifications",
+        "faq",
+    ):
+        assert f'id="{section_id}"' in html
+        assert f'href="#{section_id}"' in html
+
+    assert html.count('type="checkbox"') == 11
+    assert html.count("<summary>") >= 20
+    assert "resetDocumentChecklist" in html
+    assert "KCET Counselling Guidance" in html
+    assert "https://cetonline.karnataka.gov.in/kea/" in html
+    assert "https://ssp.karnataka.gov.in/" in html
+    assert "No dates are hardcoded here." in html
+
+
+def test_counselling_guidance_uses_existing_personalized_prediction_and_cutoff_routes(client):
+    response = client.get(
+        "/counselling-guidance"
+        "?rank=10000&category=GM&course=COMPUTER%20SCIENCE%20AND%20ENGINEERING&college_code=E005"
+    )
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Guidance for your prediction" in html
+    assert 'action="/predict"' in html
+    assert 'name="kcet_rank" value="10000"' in html
+    assert 'name="category" value="GM"' in html
+    assert 'name="course_name" value="COMPUTER SCIENCE AND ENGINEERING"' in html
+    assert "/college/E005" in html
+    assert "#historicalCutoffAnalysis" in html
+    assert "not a seat allotment or admission guarantee" in html
+
+
+def test_counselling_guidance_ignores_invalid_personal_context(client):
+    response = client.get(
+        "/counselling-guidance?rank=not-a-rank&category=INVALID&course=unknown"
+    )
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Guidance for your prediction" not in html
+    assert "name=\"kcet_rank\"" not in html
+
+
+def test_counselling_guidance_navigation_follows_college_directory(client):
+    response = client.get("/counselling-guidance")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    directory_link = html.index(">College Directory</a>")
+    guidance_link = html.index(">Counselling Guidance</a>")
+    assert directory_link < guidance_link
+    assert 'class="nav-link active">Counselling Guidance</a>' in html
+
+
+def test_theme_css_and_chart_updates_use_css_variables():
+    css = (ROOT_DIR / "static" / "css" / "styles.css").read_text(encoding="utf-8")
+    javascript = (ROOT_DIR / "static" / "js" / "main.js").read_text(encoding="utf-8")
+    assert "color-scheme: dark" in css
+    assert "#F5F7FB" not in css
+    assert "theme-option" not in css
+    assert "theme-switch" not in css
+    assert "--chart-primary:" in css
+    assert "--chart-tooltip-bg:" in css
+    assert "--option-bg:" in css
+    assert "themeOptions" not in javascript
+    assert "localStorage" not in javascript
+    assert '"kcet-theme-change"' not in javascript
+    assert "resetDocumentChecklist" in javascript
+    assert "documentChecklistProgress" in javascript
 
 
 def test_college_detail_includes_historical_cutoff_analysis(client):
@@ -109,9 +341,12 @@ def test_college_detail_includes_historical_cutoff_analysis(client):
     html = resp.get_data(as_text=True)
     assert 'id="historicalCutoffAnalysis"' in html
     assert 'id="historicalCourseSelect"' in html
-    assert "Cutoff Rank Trend Across Years" in html
     assert "Cutoff Rank by Category" in html
     assert "chart.umd.min.js" in html
+    assert "id=\"cutoffTrendChart\"" not in html
+    assert "Available historical years:" not in html
+    assert "A year-by-year trend is shown" not in html
+    assert "Historical data not available for a year-by-year trend" not in html
 
 
 @pytest.mark.parametrize(

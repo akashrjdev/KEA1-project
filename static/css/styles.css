@@ -1,36 +1,4 @@
 :root {
-    color-scheme: light;
-    --bg: #F5F7FB;
-    --surface: #FFFFFF;
-    --surface-muted: #F5F7FB;
-    --input-bg: #F5F7FB;
-    --text: #173B70;
-    --text-muted: #666666;
-    --border: #D7DEE9;
-    --primary: #1D4ED8;
-    --primary-dark: #1E40AF;
-    --primary-button-text: #FFFFFF;
-    --primary-soft: #E8F0FF;
-    --accent: #0F766E;
-    --safe-bg: #DCFCE7;
-    --safe-fg: #166534;
-    --likely-bg: #DBEAFE;
-    --likely-fg: #1E40AF;
-    --stretch-bg: #FEF3C7;
-    --stretch-fg: #92400E;
-    --error-bg: #FEE2E2;
-    --error-fg: #991B1B;
-    --focus-ring: #93C5FD;
-    --table-hover: #F8FBFF;
-    --highlight-bg: #EFF6FF;
-    --code-bg: #F1F5F9;
-    --hero-start: #EEF4FF;
-    --control-border: #CBD5E1;
-    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
-    --radius: 12px;
-}
-
-:root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #121826;
     --surface: #1F2937;
@@ -59,6 +27,13 @@
     --hero-start: #1B2A42;
     --control-border: #4B5563;
     --shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    --chart-primary: #93B4FF;
+    --chart-primary-soft: rgba(147, 180, 255, 0.72);
+    --chart-secondary: #5EEAD4;
+    --chart-secondary-soft: rgba(94, 234, 212, 0.18);
+    --chart-tooltip-bg: #1F2937;
+    --option-bg: #374151;
+    --option-text: #FFFFFF;
 }
 
 *, *::before, *::after {
@@ -74,6 +49,25 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+}
+
+body,
+input,
+select,
+textarea,
+button {
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+input,
+select,
+textarea {
+    color-scheme: inherit;
+}
+
+option {
+    background: var(--option-bg);
+    color: var(--option-text);
 }
 
 .container {
@@ -137,40 +131,6 @@ body {
 .nav-link:hover, .nav-link.active {
     background: var(--primary-soft);
     color: var(--primary);
-}
-
-.theme-switch {
-    display: inline-flex;
-    gap: 0.15rem;
-    padding: 0.2rem;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: var(--surface-muted);
-}
-
-.theme-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.35rem 0.55rem;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-}
-
-.theme-option[aria-pressed="true"] {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
-}
-
-.theme-option:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
 }
 
 /* Main */
@@ -841,6 +801,10 @@ body {
     gap: 1rem;
 }
 
+.cutoff-analysis-grid > .cutoff-chart-panel:only-child {
+    grid-column: 1 / -1;
+}
+
 .cutoff-chart-panel {
     min-width: 0;
     padding: 1rem;
@@ -1071,277 +1035,652 @@ body {
     }
 }
 
-/* Grounded KCET chatbot */
-.chatbot-section {
-    padding-top: 1.5rem;
-    padding-bottom: 2rem;
+/* Counselling guidance */
+.guidance-intro {
+    padding: 1.65rem;
+    margin-bottom: 1.25rem;
 }
 
-.chatbot-card {
-    padding: 1.25rem;
+.guidance-intro h1 {
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
 }
 
-.chatbot-header,
-.chatbot-heading {
+.guidance-intro .lead-sm {
+    max-width: 850px;
+}
+
+.guidance-source-callout {
     display: flex;
-    align-items: center;
-}
-
-.chatbot-header {
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.chatbot-heading {
     align-items: flex-start;
     gap: 0.9rem;
-}
-
-.chatbot-icon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 2.6rem;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 50%;
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-size: 1.2rem;
-}
-
-.chatbot-heading .eyebrow {
-    margin-bottom: 0.15rem;
-}
-
-.chatbot-heading h2 {
-    margin: 0;
-    font-size: 1.25rem;
-}
-
-.chatbot-heading p,
-.chat-disclaimer {
-    margin: 0.25rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.88rem;
-}
-
-.chatbot-clear {
-    flex-shrink: 0;
-}
-
-.chatbot-suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1rem 0;
-}
-
-.chat-suggestion {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.42rem 0.75rem;
-    background: var(--surface-muted);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-}
-
-.chat-suggestion:hover,
-.chat-suggestion:focus-visible {
-    border-color: var(--primary);
-    outline: none;
-}
-
-.chat-message-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    max-height: 420px;
-    min-height: 150px;
-    overflow-y: auto;
+    margin-top: 1.25rem;
     padding: 1rem;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface-muted);
-    scroll-behavior: smooth;
 }
 
-.chat-message {
-    max-width: min(86%, 760px);
+.guidance-source-callout > svg {
+    width: 1.55rem;
+    height: 1.55rem;
+    flex: 0 0 auto;
+    color: var(--primary);
+}
+
+.guidance-source-callout p {
+    margin: 0.2rem 0 0.35rem;
+    color: var(--text-muted);
+}
+
+.guidance-source-callout a,
+.guidance-section a.inline-link {
+    color: var(--primary);
+}
+
+.guidance-personalized {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.25rem;
+    border-color: var(--primary);
+}
+
+.guidance-personalized h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+}
+
+.guidance-personalized p {
+    margin: 0.25rem 0;
+    color: var(--text-muted);
+}
+
+.guidance-caution,
+.guidance-note {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.guidance-personal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    flex: 0 0 auto;
+}
+
+.guidance-personal-actions form {
+    margin: 0;
+}
+
+.guidance-layout {
+    display: grid;
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.guidance-sidebar {
+    position: sticky;
+    top: 82px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    padding: 1rem 0.75rem;
+}
+
+.guidance-sidebar h2 {
+    margin: 0 0 0.65rem;
+    padding: 0 0.55rem;
+    font-size: 0.95rem;
+}
+
+.guidance-sidebar nav {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.guidance-sidebar a {
+    padding: 0.48rem 0.55rem;
+    border-radius: 7px;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.guidance-sidebar a:hover,
+.guidance-sidebar a[aria-current="location"] {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.guidance-content {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.guidance-section {
+    position: relative;
+    padding: 1.35rem 1.5rem;
+    scroll-margin-top: 82px;
+}
+
+.guidance-section > h2 {
+    margin: 0 0 0.7rem;
+    padding-left: 2.65rem;
+    font-size: 1.2rem;
+}
+
+.guidance-section-icon {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.35rem;
+    display: inline-flex;
+    color: var(--primary);
+}
+
+.guidance-section-icon svg {
+    width: 1.45rem;
+    height: 1.45rem;
+}
+
+.guidance-section p {
+    color: var(--text-muted);
+}
+
+.guidance-section h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+}
+
+.guidance-two-col,
+.guidance-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0;
+}
+
+.guidance-two-col > div,
+.guidance-compare-grid > div {
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+}
+
+.guidance-two-col p {
+    margin: 0;
+}
+
+.guidance-step-list,
+.guidance-bullet-list,
+.guidance-notification-list {
+    padding-left: 1.35rem;
+    color: var(--text-muted);
+}
+
+.guidance-step-list li,
+.guidance-bullet-list li,
+.guidance-notification-list li {
+    margin: 0.55rem 0;
+}
+
+.guidance-details,
+.guidance-faq details {
+    margin-top: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+}
+
+.guidance-details summary,
+.guidance-faq summary {
+    padding: 0.75rem 0.9rem;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.guidance-details p {
+    margin: 0;
+    padding: 0 0.9rem 0.85rem;
+}
+
+.guidance-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.checklist-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 1rem 0 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.btn-small {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.82rem;
+}
+
+.document-checklist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.8rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.document-checklist li {
+    min-width: 0;
+}
+
+.document-checklist label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    height: 100%;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.document-checklist input {
+    flex: 0 0 auto;
+    margin: 0.2rem 0 0;
+    accent-color: var(--primary);
+}
+
+.document-checklist label:has(input:checked) {
+    border-color: var(--primary);
+    color: var(--text);
+}
+
+.guidance-table-wrap {
+    margin: 0.8rem 0 1rem;
+    overflow-x: auto;
+}
+
+.guidance-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-muted);
+}
+
+.guidance-table th,
+.guidance-table td {
+    padding: 0.7rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.guidance-table th {
+    color: var(--text);
+    background: var(--surface-muted);
+}
+
+.guidance-compare-grid strong,
+.guidance-compare-grid span {
+    display: block;
+}
+
+.guidance-compare-grid strong {
+    margin-bottom: 0.2rem;
+    color: var(--text);
+}
+
+.guidance-compare-grid span {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.guidance-faq details {
+    margin-top: 0.55rem;
+}
+
+.guidance-faq p {
+    margin: 0;
+    padding: 0 0.9rem 0.85rem;
+}
+
+.guidance-results-link {
+    margin: 0.5rem 0 0;
+}
+
+.guidance-history-link {
+    display: inline-block;
+    margin-top: 0.35rem;
+}
+
+/* Course-wise fee details */
+.course-fee-section {
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.course-fee-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.course-fee-header h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.3rem;
+}
+
+.course-fee-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.course-fee-college {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 220px;
     padding: 0.75rem 0.9rem;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    overflow-wrap: anywhere;
+    border-radius: 9px;
+    background: var(--surface-muted);
 }
 
-.chat-message p {
-    margin: 0;
-    white-space: pre-wrap;
-}
-
-.chat-message-user {
-    align-self: flex-end;
-    border-color: var(--primary);
-    background: var(--primary-soft);
-}
-
-.chat-message-assistant {
-    align-self: flex-start;
-}
-
-.chat-sources {
-    margin-top: 0.7rem;
-    padding-top: 0.55rem;
-    border-top: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.8rem;
-}
-
-.chat-sources strong {
-    display: block;
-    margin-bottom: 0.2rem;
-}
-
-.chat-sources ul {
-    margin: 0;
-    padding-left: 1.15rem;
-}
-
-.chat-sources a {
-    color: var(--primary);
-    overflow-wrap: anywhere;
-}
-
-.chat-status {
-    min-height: 1.25rem;
-    margin: 0.5rem 0;
+.course-fee-college span {
     color: var(--text-muted);
     font-size: 0.85rem;
 }
 
-.chat-status-error {
-    color: var(--error-fg);
+.course-fee-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
 }
 
-.chat-status-loading::before {
-    display: inline-block;
-    width: 0.75rem;
-    height: 0.75rem;
-    margin-right: 0.45rem;
-    border: 2px solid var(--border);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    content: "";
-    vertical-align: -0.1rem;
-    animation: chatbot-spin 0.8s linear infinite;
+.course-fee-controls .form-group {
+    min-width: 0;
 }
 
-@keyframes chatbot-spin {
-    to {
-        transform: rotate(360deg);
-    }
+.course-fee-controls .form-group[hidden] {
+    display: none;
 }
 
-.chatbot-form {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.65rem;
-}
-
-.chatbot-input {
+.course-fee-controls select {
     width: 100%;
-    min-height: 3.2rem;
-    resize: vertical;
+    min-height: 44px;
+    padding: 0.6rem 0.7rem;
     border: 1px solid var(--control-border);
-    border-radius: 9px;
-    padding: 0.7rem 0.8rem;
+    border-radius: 8px;
     background: var(--input-bg);
     color: var(--text);
     font: inherit;
 }
 
-.chatbot-input:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 1px;
+.course-fee-controls select:disabled {
+    opacity: 0.68;
 }
 
-.chatbot-send {
-    min-width: 5.2rem;
-    min-height: 3.2rem;
+.fee-status-message,
+.fee-loading-message {
+    margin: 0.6rem 0 0;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
 }
 
-.chatbot-send:disabled,
-.chat-suggestion:disabled,
-.chatbot-clear:disabled {
-    opacity: 0.65;
-    cursor: wait;
+.fee-status-message.is-error {
+    border-color: var(--error-fg);
+    color: var(--error-fg);
 }
 
-.chat-disclaimer {
-    margin-top: 0.65rem;
+.fee-loading-message {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
 }
 
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+.fee-loading-message[hidden] {
+    display: none;
 }
 
-@media (max-width: 600px) {
-    .chatbot-section {
-        padding-top: 1rem;
-        padding-bottom: 1.25rem;
+.fee-loading-message::before {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    content: "";
+    animation: fee-spinner 0.8s linear infinite;
+}
+
+@keyframes fee-spinner {
+    to { transform: rotate(360deg); }
+}
+
+.fee-record-card {
+    margin-top: 0.9rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.fee-record-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    margin-bottom: 0.8rem;
+}
+
+.fee-record-heading h3,
+.fee-unverified-section h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.badge-fee-verified {
+    background: var(--safe-bg);
+    color: var(--safe-fg);
+}
+
+.badge-fee-unverified {
+    background: var(--stretch-bg);
+    color: var(--stretch-fg);
+}
+
+.badge-fee-provisional {
+    background: var(--stretch-bg);
+    color: var(--stretch-fg);
+}
+
+.fee-amount-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+.fee-amount-item {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    min-width: 0;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.fee-amount-item span {
+    color: var(--text-muted);
+    font-size: 0.83rem;
+}
+
+.fee-amount-item strong {
+    overflow-wrap: anywhere;
+    font-size: 1.03rem;
+}
+
+.fee-total-item {
+    border-color: var(--primary);
+}
+
+.fee-record-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0.9rem 0 0;
+}
+
+.fee-record-meta > div {
+    min-width: 0;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.fee-record-meta dt {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.fee-record-meta dd {
+    margin: 0.18rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.fee-record-meta a,
+.fee-unverified-card a {
+    color: var(--primary);
+}
+
+.fee-scholarship-note,
+.fee-provisional-note,
+.fee-unverified-section > p {
+    margin: 0.85rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.fee-unverified-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--stretch-fg);
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+.fee-unverified-records {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+}
+
+.fee-unverified-card {
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.fee-unverified-card h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.92rem;
+}
+
+.fee-unverified-card p {
+    margin: 0.25rem 0;
+    color: var(--text-muted);
+    font-size: 0.87rem;
+}
+
+@media (max-width: 800px) {
+    .guidance-layout {
+        grid-template-columns: 1fr;
     }
 
-    .chatbot-card {
-        padding: 0.9rem;
+    .guidance-sidebar {
+        position: static;
+        max-height: none;
     }
 
-    .chatbot-header {
+    .guidance-sidebar nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guidance-personalized {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .chatbot-heading,
-    .chatbot-heading > div,
-    .detail-title-row > div:first-child {
-        min-width: 0;
+    .course-fee-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .course-fee-header {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 560px) {
+    .guidance-intro,
+    .guidance-section {
+        padding: 1.1rem;
+    }
+
+    .guidance-section > h2 {
+        padding-left: 2rem;
+        font-size: 1.08rem;
+    }
+
+    .guidance-section-icon {
+        top: 1.05rem;
+        left: 1.05rem;
+    }
+
+    .guidance-two-col,
+    .guidance-compare-grid,
+    .document-checklist {
+        grid-template-columns: 1fr;
+    }
+
+    .guidance-sidebar nav {
+        grid-template-columns: 1fr;
+    }
+
+    .guidance-personal-actions {
         width: 100%;
-    }
-
-    .chatbot-heading h2,
-    .detail-header h1,
-    .detail-subtitle {
-        overflow-wrap: anywhere;
-    }
-
-    .chatbot-clear {
-        align-self: flex-end;
-    }
-
-    .chat-message-list {
-        max-height: 360px;
-        padding: 0.7rem;
-    }
-
-    .chat-message {
-        max-width: 96%;
-    }
-
-    .chatbot-form {
-        align-items: stretch;
         flex-direction: column;
     }
 
-    .chatbot-send {
-        align-self: flex-end;
+    .course-fee-section {
+        padding: 1.1rem;
+    }
+
+    .course-fee-controls,
+    .fee-amount-grid,
+    .fee-record-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .course-fee-college {
+        min-width: 0;
+        width: 100%;
     }
 }

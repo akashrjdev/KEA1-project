@@ -1,53 +1,100 @@
+PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS colleges (
-    college_code VARCHAR(20) PRIMARY KEY,
-    raw_college_name VARCHAR(255) NOT NULL,
-    college_name VARCHAR(255) NOT NULL,
-    location VARCHAR(255) NOT NULL DEFAULT '',
-    city VARCHAR(100) NOT NULL DEFAULT '',
-    district VARCHAR(100) NOT NULL DEFAULT '',
-    address TEXT NOT NULL,
-    contact_number VARCHAR(50) NOT NULL DEFAULT '',
-    official_website VARCHAR(500) NOT NULL DEFAULT '',
-    maps_embed_url TEXT NOT NULL,
-    maps_direct_url TEXT NOT NULL,
-    verification_source TEXT NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    college_code TEXT PRIMARY KEY,
+    raw_college_name TEXT NOT NULL,
+    college_name TEXT NOT NULL,
+    location TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    district TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL DEFAULT '',
+    contact_number TEXT NOT NULL DEFAULT '',
+    official_website TEXT NOT NULL DEFAULT '',
+    maps_embed_url TEXT NOT NULL DEFAULT '',
+    maps_direct_url TEXT NOT NULL DEFAULT '',
+    verification_source TEXT NOT NULL DEFAULT ''
+);
 
 CREATE TABLE IF NOT EXISTS courses (
-    course_name VARCHAR(255) PRIMARY KEY
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    course_name TEXT PRIMARY KEY
+);
 
 CREATE TABLE IF NOT EXISTS college_courses (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    college_code VARCHAR(20) NOT NULL,
-    course_name VARCHAR(255) NOT NULL,
-    UNIQUE KEY unique_college_course (college_code, course_name),
-    FOREIGN KEY (college_code)
-        REFERENCES colleges(college_code),
-    FOREIGN KEY (course_name)
-        REFERENCES courses(course_name)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    college_code TEXT NOT NULL,
+    course_name TEXT NOT NULL,
+    UNIQUE (college_code, course_name),
+    FOREIGN KEY (college_code) REFERENCES colleges(college_code),
+    FOREIGN KEY (course_name) REFERENCES courses(course_name)
+);
+
+CREATE TABLE IF NOT EXISTS college_course_fees (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    college_code TEXT NOT NULL,
+    course_name TEXT NOT NULL,
+    category TEXT NOT NULL CHECK (length(trim(category)) > 0),
+    quota TEXT NOT NULL CHECK (length(trim(quota)) > 0),
+    tuition_fee NUMERIC CHECK (
+        tuition_fee IS NULL OR
+        (typeof(tuition_fee) IN ('integer', 'real') AND tuition_fee >= 0)
+    ),
+    other_fee NUMERIC CHECK (
+        other_fee IS NULL OR
+        (typeof(other_fee) IN ('integer', 'real') AND other_fee >= 0)
+    ),
+    total_fee NUMERIC CHECK (
+        total_fee IS NULL OR
+        (typeof(total_fee) IN ('integer', 'real') AND total_fee >= 0)
+    ),
+    academic_year TEXT NOT NULL CHECK (length(trim(academic_year)) > 0),
+    source_url TEXT,
+    verification_status TEXT NOT NULL DEFAULT 'unverified'
+        CHECK (verification_status IN ('verified', 'unverified')),
+    source_status TEXT NOT NULL DEFAULT 'unknown'
+        CHECK (source_status IN ('final', 'provisional', 'unknown')),
+    last_verified TEXT,
+    UNIQUE (college_code, course_name, category, quota, academic_year),
+    FOREIGN KEY (college_code, course_name)
+        REFERENCES college_courses(college_code, course_name),
+    CHECK (
+        verification_status != 'verified' OR (
+            source_url IS NOT NULL AND source_url != '' AND (
+                lower(source_url) LIKE 'http://%' OR
+                lower(source_url) LIKE 'https://%'
+            )
+        )
+    ),
+    CHECK (
+        verification_status != 'verified' OR
+        (last_verified IS NOT NULL AND date(last_verified) = last_verified)
+    )
+);
+
+CREATE INDEX IF NOT EXISTS idx_college_course_fees_college
+ON college_course_fees(college_code);
+
+CREATE INDEX IF NOT EXISTS idx_college_course_fees_course
+ON college_course_fees(course_name);
+
+CREATE INDEX IF NOT EXISTS idx_college_course_fees_category
+ON college_course_fees(category);
+
+CREATE INDEX IF NOT EXISTS idx_college_course_fees_quota
+ON college_course_fees(quota);
 
 CREATE TABLE IF NOT EXISTS cutoffs (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    college_code VARCHAR(20) NOT NULL,
-    course_name VARCHAR(255) NOT NULL,
-    category VARCHAR(50) NOT NULL,
-    cutoff_rank DOUBLE NOT NULL,
-    UNIQUE KEY unique_cutoff (
-        college_code,
-        course_name,
-        category
-    ),
-    FOREIGN KEY (college_code)
-        REFERENCES colleges(college_code),
-    FOREIGN KEY (course_name)
-        REFERENCES courses(course_name)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    college_code TEXT NOT NULL,
+    course_name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    cutoff_rank REAL NOT NULL,
+    UNIQUE (college_code, course_name, category),
+    FOREIGN KEY (college_code) REFERENCES colleges(college_code),
+    FOREIGN KEY (course_name) REFERENCES courses(course_name)
+);
 
-CREATE INDEX idx_cutoffs_course_cat
+CREATE INDEX IF NOT EXISTS idx_cutoffs_course_cat
 ON cutoffs(course_name, category);
 
-CREATE INDEX idx_college_courses_course
+CREATE INDEX IF NOT EXISTS idx_college_courses_course
 ON college_courses(course_name);

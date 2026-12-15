@@ -2,32 +2,21 @@
 
 from __future__ import annotations
 
-import logging
+import re
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, request
-from werkzeug.exceptions import BadRequest
-from dotenv import load_dotenv
 
-from chatbot_service import (
-    ChatbotConfigurationError,
-    ChatbotProviderError,
-    ChatbotService,
-)
+from fee_service import CollegeFeeService, InvalidFeeSelection
 from ml_service import KCETPredictorService
-from rag_service import RAGService
 
 BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env", override=True)
 ARTIFACTS_DIR = BASE_DIR / "model_artifacts"
 DB_PATH = BASE_DIR / "db" / "kcet_colleges.db"
 
 app = Flask(__name__)
 predictor = KCETPredictorService(artifacts_dir=ARTIFACTS_DIR, db_path=DB_PATH)
-chatbot = ChatbotService(
-    rag_service=RAGService(DB_PATH, college_types=predictor.college_types)
-)
-logger = logging.getLogger(__name__)
+fee_service = CollegeFeeService(db_path=DB_PATH)
 
 
 @app.route("/", methods=["GET"])
@@ -57,13 +46,23 @@ def predict():
 
     if not rank_raw:
         errors.append("Please enter your KCET rank.")
-    else:
-        try:
-            student_rank = int(rank_raw)
-            if student_rank < 1 or student_rank > 1000000:
+    elif re.fullmatch(r"[+-]?[0-9]+", rank_raw) or re.fullmatch(
+        r"[+-]?[0-9]{1,3}(?:,[0-9]{3})+", rank_raw
+    ):
+        normalized_rank = rank_raw.replace(",", "")
+        significant_digits = normalized_rank.lstrip("+-").lstrip("0") or "0"
+        if len(significant_digits) > 7:
+            errors.append("KCET rank must be between 1 and 1,000,000.")
+        else:
+            parsed_rank = int(significant_digits)
+            if normalized_rank.startswith("-"):
+                parsed_rank = -parsed_rank
+            if parsed_rank < 1 or parsed_rank > 1000000:
                 errors.append("KCET rank must be between 1 and 1,000,000.")
-        except ValueError:
-            errors.append("KCET rank must be a whole number.")
+            else:
+                student_rank = parsed_rank
+    else:
+        errors.append("KCET rank must be a whole number.")
 
     if category not in options["categories"]:
         errors.append("Please select a valid KCET category.")
@@ -193,117 +192,31 @@ def college_cutoff_data(college_code: str):
     return jsonify(data)
 
 
-def _chat_payload():
-    if request.content_length is not None and request.content_length > 64 * 1024:
-        return None, (jsonify({"error": "Chat request body exceeds 64 KB."}), 413)
-    if not request.is_json:
-        return None, (jsonify({"error": "Send a JSON request body."}), 400)
+@app.route("/api/college/<college_code>/fees", methods=["GET"])
+def college_fee_data(college_code: str):
+    """Return verified fee options and matching fee records for an offered course."""
+    course_name = (request.args.get("course") or "").strip()
+    category = (request.args.get("category") or "").strip()
+    quota = (request.args.get("quota") or "").strip()
+    academic_year = (request.args.get("academic_year") or "").strip()
+    values = (course_name, category, quota, academic_year)
+    if not course_name or any(len(value) > 200 for value in values):
+        return jsonify({"error": "Select a valid offered course and fee filters."}), 400
+
     try:
-        payload = request.get_json()
-    except BadRequest:
-        return None, (jsonify({"error": "The request body must contain valid JSON."}), 400)
-    if not isinstance(payload, dict):
-        return None, (jsonify({"error": "The request body must be a JSON object."}), 400)
-
-    message = payload.get("message")
-    if not isinstance(message, str) or not message.strip() or len(message) > 2000:
-        return None, (jsonify({"error": "Message must contain 1 to 2,000 characters."}), 400)
-
-    history = payload.get("history", [])
-    if not isinstance(history, list) or len(history) > 8:
-        return None, (jsonify({"error": "Chat history must contain at most 8 messages."}), 400)
-    clean_history = []
-    for item in history:
-        if (
-            not isinstance(item, dict)
-            or item.get("role") not in ("user", "assistant")
-            or not isinstance(item.get("content"), str)
-            or not item["content"].strip()
-            or len(item["content"]) > 4000
-        ):
-            return None, (
-                jsonify({"error": "Each history item needs a user/assistant role and valid content."}),
-                400,
-            )
-        clean_history.append({"role": item["role"], "content": item["content"].strip()})
-
-    extra = {}
-    for field in ("selected_course", "selected_category"):
-        value = payload.get(field, "")
-        if not isinstance(value, str) or len(value) > 255:
-            return None, (jsonify({"error": f"{field} must be a string of at most 255 characters."}), 400)
-        extra[field] = value.strip()
-    return {
-        "message": message.strip(),
-        "history": clean_history,
-        **extra,
-    }, None
-
-
-def _send_chat_message(college_code: str | None = None):
-    payload, error = _chat_payload()
-    if error:
-        return error
-
-    code = college_code.strip().upper() if college_code else None
-    try:
-        response = chatbot.respond(
-            message=payload["message"],
-            history=payload["history"],
-            college_code=code,
-            selected_course=payload["selected_course"],
-            selected_category=payload["selected_category"],
+        data = fee_service.get_fees(
+            college_code=college_code.strip().upper(),
+            course_name=course_name,
+            category=category,
+            quota=quota,
+            academic_year=academic_year,
         )
-    except LookupError:
-        return jsonify({"error": "The selected college was not found."}), 404
-    except ChatbotConfigurationError:
-        logger.error("Chatbot request rejected because OPENAI_API_KEY is not configured.")
-        return jsonify({"error": "The AI assistant is not configured. Set OPENAI_API_KEY on the server."}), 503
-    except ChatbotProviderError as exc:
-        if exc.status_code >= 500:
-            logger.warning("Chatbot provider request failed: %s", exc)
-        return jsonify({"error": str(exc)}), exc.status_code
-    return jsonify(response)
+    except InvalidFeeSelection as error:
+        return jsonify({"error": str(error)}), 400
 
-
-@app.route("/api/chat/messages", methods=["POST"])
-def general_chat_message():
-    """Answer general KCET questions without selecting an implicit college."""
-    return _send_chat_message()
-
-
-@app.route("/api/chat/college/<college_code>/messages", methods=["POST"])
-def college_chat_message(college_code: str):
-    """Answer using only the college identified by the URL's college code."""
-    return _send_chat_message(college_code)
-
-
-@app.route("/api/chat/college/<college_code>/context", methods=["GET"])
-def college_chat_context(college_code: str):
-    """Return the verified identity and offered courses for a chat's selected college."""
-    snapshot = chatbot.college_snapshot(college_code)
-    if snapshot is None:
+    if data is None:
         return jsonify({"error": "College not found."}), 404
-    college = snapshot["college"]
-    sources = [{"label": f"SQLite college directory — {college['college_code']}", "url": ""}]
-    if college["official_website"].startswith(("https://", "http://")):
-        sources.append({"label": "Official college website", "url": college["official_website"]})
-    return jsonify(
-        {
-            "college": {
-                "college_code": college["college_code"],
-                "college_name": college["college_name"],
-                "courses": snapshot["courses"],
-            },
-            "sources": sources,
-        }
-    )
-
-
-@app.route("/api/chat/history", methods=["DELETE"])
-def clear_chat_history():
-    """Confirm chat reset; the stateless API never stores conversation history."""
-    return jsonify({"cleared": True, "storage": "browser session only"})
+    return jsonify(data)
 
 
 @app.route("/colleges", methods=["GET"])
@@ -318,6 +231,46 @@ def colleges_directory():
         districts=data["districts"],
         search=search,
         selected_district=district,
+    )
+
+
+@app.route("/counselling-guidance", methods=["GET"])
+def counselling_guidance():
+    """Provide KCET counselling guidance grounded in current official resources."""
+    options = predictor.get_form_options()
+    rank_raw = (request.args.get("rank") or "").strip().replace(",", "")
+    category = (request.args.get("category") or "").strip()
+    course_name = (request.args.get("course") or "").strip()
+    college_code = (request.args.get("college_code") or "").strip().upper()
+
+    personal_context = None
+    try:
+        student_rank = int(rank_raw)
+    except ValueError:
+        student_rank = 0
+
+    if (
+        1 <= student_rank <= 1000000
+        and category in options["categories"]
+        and course_name in options["courses"]
+    ):
+        personal_context = {
+            "rank": student_rank,
+            "category": category,
+            "course_name": course_name,
+        }
+
+    college = None
+    if college_code:
+        details = predictor.get_college_details(college_code)
+        if details is None:
+            abort(404)
+        college = details["college"]
+
+    return render_template(
+        "counselling_guidance.html",
+        personal_context=personal_context,
+        college=college,
     )
 
 

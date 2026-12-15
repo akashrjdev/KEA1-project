@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% block title %}KCET Counselling Guidance | KCET College Predictor{% endblock %}
+
+{% block content %}
+<section class="page-section counselling-page">
+    <div class="container">
+        <header class="card guidance-intro">
+            <span class="eyebrow">KCET Engineering Admissions</span>
+            <h1>Counselling Guidance</h1>
+            <p class="lead-sm">
+                A practical guide to understanding KCET counselling, comparing college options, and preparing for each step.
+                Official KEA notifications and the current information bulletin take precedence over this general guide.
+            </p>
+            <div class="guidance-source-callout">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z"></path>
+                    <path d="M5 10v5c4.5 3.5 9.5 3.5 14 0v-5M21 8v6"></path>
+                </svg>
+                <div>
+                    <strong>Check the latest official instructions</strong>
+                    <p>Dates, eligibility, certificates, fees, round structure, and seat-choice consequences can change each cycle.</p>
+                    <a href="https://cetonline.karnataka.gov.in/kea/" target="_blank" rel="noopener noreferrer">Open the official KEA admission portal &nearr;</a>
+                </div>
+            </div>
+        </header>
+
+        {% if personal_context %}
+        <section class="card guidance-personalized" aria-labelledby="personal-guidance-title">
+            <div>
+                <span class="eyebrow">Your submitted details</span>
+                <h2 id="personal-guidance-title">Guidance for your prediction</h2>
+                <p>
+                    Rank <strong>{{ "{:,}".format(personal_context.rank) }}</strong>,
+                    category <strong>{{ personal_context.category }}</strong>,
+                    course <strong>{{ personal_context.course_name }}</strong>.
+                    These inputs filter the existing predictor; this page does not run a separate prediction.
+                </p>
+                <p class="guidance-caution">
+                    A Safe or Likely label is an estimate based on available model and historical data. It is not a seat allotment or admission guarantee.
+                </p>
+            </div>
+            <div class="guidance-personal-actions">
+                <form action="{{ url_for('predict') }}" method="POST">
+                    <input type="hidden" name="kcet_rank" value="{{ personal_context.rank }}">
+                    <input type="hidden" name="category" value="{{ personal_context.category }}">
+                    <input type="hidden" name="course_name" value="{{ personal_context.course_name }}">
+                    <button class="btn btn-primary" type="submit">View prediction results</button>
+                </form>
+                {% if college %}
+                <a class="btn btn-secondary" href="{{ url_for('college_detail', college_code=college.college_code, course=personal_context.course_name, category=personal_context.category, rank=personal_context.rank) }}#historicalCutoffAnalysis">View this college's historical cutoffs</a>
+                {% else %}
+                <a class="btn btn-secondary" href="{{ url_for('colleges_directory') }}">Browse colleges and their historical cutoffs</a>
+                {% endif %}
+            </div>
+        </section>
+        {% elif college %}
+        <section class="card guidance-personalized" aria-labelledby="college-guidance-title">
+            <div>
+                <span class="eyebrow">College context</span>
+                <h2 id="college-guidance-title">{{ college.college_name }} ({{ college.college_code }})</h2>
+                <p>Use the college's verified directory details and actual historical cutoff records alongside this general counselling guidance.</p>
+            </div>
+            <a class="btn btn-secondary" href="{{ url_for('college_detail', college_code=college.college_code) }}#historicalCutoffAnalysis">Open historical cutoff analysis</a>
+        </section>
+        {% endif %}
+
+        <div class="guidance-layout">
+            <aside class="card guidance-sidebar" aria-label="Counselling guidance sections">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#overview">Counselling overview</a>
+                    <a href="#process">Complete process</a>
+                    <a href="#college-selection">College selection</a>
+                    <a href="#option-entry">Option entry</a>
+                    <a href="#documents">Document checklist</a>
+                    <a href="#categories">Categories &amp; reservation</a>
+                    <a href="#rounds">Counselling rounds</a>
+                    <a href="#historical-cutoffs">Historical cutoffs</a>
+                    <a href="#comparison">College comparison</a>
+                    <a href="#fees-scholarships">Fees &amp; scholarships</a>
+                    <a href="#notifications">KEA notifications</a>
+                    <a href="#faq">Frequently asked questions</a>
+                </nav>
+            </aside>
+
+            <div class="guidance-content">
+                <section class="card guidance-section" id="overview">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path><path d="M8 7h8M8 11h8"></path></svg>
+                    </span>
+                    <h2>1. KCET Counselling Overview</h2>
+                    <p>KCET counselling is the process through which eligible candidates participate in the Karnataka Examination Authority (KEA) admission and seat-allotment process for participating courses and institutions.</p>
+                    <div class="guidance-two-col">
+                        <div>
+                            <h3>KEA's role</h3>
+                            <p>KEA publishes the applicable admission information, verifies or processes eligibility as described for that cycle, opens candidate services such as option entry when announced, and publishes official allotment instructions and results.</p>
+                        </div>
+                        <div>
+                            <h3>Eligibility and rank</h3>
+                            <p>Eligibility depends on the course, the current information bulletin, and any claimed quota or category. Your rank is used under KEA's published merit and allotment rules; a numerically smaller rank generally represents a higher position. Check the bulletin for the rules that apply to your application.</p>
+                        </div>
+                    </div>
+                    <details class="guidance-details">
+                        <summary>What should I treat as authoritative?</summary>
+                        <p>Use the current UGCET/KCET information bulletin, official KEA notifications, and candidate portal instructions for the applicable admission year. This guide is explanatory, does not replace those documents, and intentionally does not publish fixed schedules or fee amounts.</p>
+                    </details>
+                </section>
+
+                <section class="card guidance-section" id="process">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11 12 14 22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    </span>
+                    <h2>2. Complete Counselling Process</h2>
+                    <p class="guidance-note">This is a high-level sequence, not a promise that every step or round will occur in this exact order. Follow the notices for your admission cycle.</p>
+                    <ol class="guidance-step-list">
+                        <li><strong>Result and rank:</strong> Check the official result, rank, and any instructions for corrections or eligibility claims.</li>
+                        <li><strong>Document verification:</strong> Complete the process and provide the records requested by KEA. Keep acknowledgements and follow any portal-specific instructions.</li>
+                        <li><strong>Option entry:</strong> Review participating colleges and courses, then enter preferences during the announced window.</li>
+                        <li><strong>Mock allotment:</strong> If KEA publishes a mock allotment, use it to understand the effect of current options and make permitted changes before the applicable deadline.</li>
+                        <li><strong>Final seat allotment:</strong> Check the official result and instructions for the specific round. An estimate from this predictor is not an allotment.</li>
+                        <li><strong>Fee payment and admission order:</strong> Follow the current round's payment, confirmation, and admission-order steps exactly as published.</li>
+                        <li><strong>College reporting:</strong> Report to the allotted institution by the stated deadline with the records and confirmations required in the official instructions.</li>
+                    </ol>
+                    <details class="guidance-details">
+                        <summary>How do I avoid missing a step?</summary>
+                        <p>Use the KEA candidate portal and notification page as the source of truth. Save official receipts and acknowledgements, check updates regularly, and note the deadline and required action from each current notice.</p>
+                    </details>
+                </section>
+
+                <section class="card guidance-section" id="college-selection">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"></path><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01M16 14v.01M16 17v.01"></path></svg>
+                    </span>
+                    <h2>3. College Selection Guidance</h2>
+                    <ul class="guidance-bullet-list">
+                        <li><strong>Start with your priorities:</strong> Choose branches you are willing to study, then compare colleges using location, verified college type, facilities from official sources, and travel or accommodation needs.</li>
+                        <li><strong>Use rank as context:</strong> Compare your rank with relevant historical cutoffs for the same course and category where the records allow a fair comparison. Past cutoffs are not a promise for a future round.</li>
+                        <li><strong>Understand Safe and Likely:</strong> These are predictor labels based on the existing model and available cutoff data. They are estimates only; allotment depends on KEA rules, current-year options, seats, and candidate choices.</li>
+                        <li><strong>Shortlist broadly:</strong> Include realistic alternatives and backup branches/colleges that you would genuinely accept. Verify the course is offered and confirm details with the college and KEA.</li>
+                    </ul>
+                    <div class="guidance-inline-actions">
+                        <a class="btn btn-secondary" href="{{ url_for('colleges_directory') }}">Open College Directory</a>
+                        <a class="btn btn-secondary" href="{{ url_for('index') }}">Enter rank, category and course</a>
+                    </div>
+                </section>
+
+                <section class="card guidance-section" id="option-entry">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+                    </span>
+                    <h2>4. Option Entry Guidance</h2>
+                    <p>Option entry is the candidate's submission of eligible college-course preferences through the official KEA process. Before submitting:</p>
+                    <ul class="guidance-bullet-list">
+                        <li>Confirm each college-course combination is listed and is one you would actually consider.</li>
+                        <li>Arrange preferences in your true order of preference, not solely by predicted likelihood.</li>
+                        <li>Consider suitable alternatives as backup options; do not add options you would not accept without understanding the current rules.</li>
+                        <li>Review the saved/submitted option list and retain any acknowledgement shown by the portal.</li>
+                        <li>Make changes only through the official facility and within the current notification's dates and conditions.</li>
+                    </ul>
+                    <details class="guidance-details">
+                        <summary>Can I edit options after submitting?</summary>
+                        <p>Whether and when options may be added, edited, reordered, or locked depends on the current KEA schedule and round rules. Check the applicable notification before acting; this guide does not assume a modification window.</p>
+                    </details>
+                </section>
+
+                <section class="card guidance-section" id="documents">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6M8 13h8M8 17h8"></path></svg>
+                    </span>
+                    <h2>5. Document Verification Checklist</h2>
+                    <p>Use this as a preparation aid only. The exact documents, formats, originals/copies, and verification method depend on the current KEA bulletin and your claims.</p>
+                    <div class="checklist-progress" aria-live="polite">
+                        <span id="documentChecklistProgress">0 of 11 marked complete</span>
+                        <button class="btn btn-secondary btn-small" id="resetDocumentChecklist" type="button">Clear checklist</button>
+                    </div>
+                    <ul class="document-checklist" id="documentChecklist">
+                        <li><label><input type="checkbox" name="document" value="application"> KCET application form / application details</label></li>
+                        <li><label><input type="checkbox" name="document" value="admission-ticket"> KCET admission ticket</label></li>
+                        <li><label><input type="checkbox" name="document" value="rank-card"> KCET rank card / result details</label></li>
+                        <li><label><input type="checkbox" name="document" value="sslc"> SSLC marks card</label></li>
+                        <li><label><input type="checkbox" name="document" value="puc"> 2nd PUC / qualifying examination marks card</label></li>
+                        <li><label><input type="checkbox" name="document" value="study"> Study certificate, if required for your claim</label></li>
+                        <li><label><input type="checkbox" name="document" value="caste"> Caste certificate, if claiming a category</label></li>
+                        <li><label><input type="checkbox" name="document" value="income"> Income certificate, if required for your claim</label></li>
+                        <li><label><input type="checkbox" name="document" value="rural"> Rural study/reservation certificate, if applicable</label></li>
+                        <li><label><input type="checkbox" name="document" value="kannada"> Kannada-medium certificate, if applicable</label></li>
+                        <li><label><input type="checkbox" name="document" value="other"> Other certificates or records required for your eligibility claim</label></li>
+                    </ul>
+                    <p class="guidance-note">Marking an item is only a personal checklist; it does not submit documents or confirm that KEA has accepted them.</p>
+                </section>
+
+                <section class="card guidance-section" id="categories">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                    <h2>6. Category and Reservation Guidance</h2>
+                    <p>Category labels and special-quota claims are governed by the applicable KEA rules. A label in the predictor is not a determination that an applicant qualifies.</p>
+                    <div class="table-wrap guidance-table-wrap">
+                        <table class="guidance-table">
+                            <thead><tr><th>Claim or category</th><th>How to verify</th></tr></thead>
+                            <tbody>
+                                <tr><td>GM</td><td>Review the current category definitions and applicable merit/allotment instructions.</td></tr>
+                                <tr><td>1G, 2A, 2B, 3A, 3B</td><td>Confirm the category applicable to you and the required certificate/validity conditions in the current bulletin.</td></tr>
+                                <tr><td>SC and ST</td><td>Check the official eligibility, community/document conditions, and certificate requirements for this admission cycle.</td></tr>
+                                <tr><td>Rural and Kannada medium</td><td>Claim only if you meet the current definition and can provide the evidence specified by KEA.</td></tr>
+                                <tr><td>371J / regional claim</td><td>Check the current eligibility conditions, area definitions, and required records in official instructions.</td></tr>
+                                <tr><td>PwD and other special categories</td><td>Follow the current assessment, eligibility, and documentation process stated by KEA for that claim.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <details class="guidance-details">
+                        <summary>Which certificate should I submit?</summary>
+                        <p>Certificate authorities, formats, issue dates, validity, and verification requirements can differ by claim and cycle. Use the current KEA bulletin and official certificate instructions; do not rely on this summary to establish eligibility.</p>
+                    </details>
+                </section>
+
+                <section class="card guidance-section" id="rounds">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>
+                    </span>
+                    <h2>7. Counselling Round Guidance</h2>
+                    <p>KEA announces the rounds and the choices available in each round for the current cycle. The terms and consequences of accepting, retaining, upgrading, or surrendering a seat must be read from that cycle's official instructions.</p>
+                    <ul class="guidance-bullet-list">
+                        <li><strong>Mock allotment:</strong> If announced, use it as an indicative result based on the options and data used for that mock; review permitted changes and the deadline.</li>
+                        <li><strong>Round 1 and Round 2:</strong> Check the result, candidate action choices, fee/confirmation requirements, and deadlines published for the particular round.</li>
+                        <li><strong>Further rounds:</strong> Participate only if KEA announces them and you meet the stated conditions.</li>
+                        <li><strong>Option modifications:</strong> Do not assume options carry over or remain editable; follow the current round-specific notice.</li>
+                        <li><strong>Cancellation or surrender:</strong> These actions can affect admission and/or refunds. Confirm the current procedure and consequences before making a decision.</li>
+                    </ul>
+                    <a class="inline-link" href="https://cetonline.karnataka.gov.in/kea/" target="_blank" rel="noopener noreferrer">Check KEA's latest round notification &nearr;</a>
+                </section>
+
+                <section class="card guidance-section" id="historical-cutoffs">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-5 5"></path></svg>
+                    </span>
+                    <h2>8. Historical Cutoff Guidance</h2>
+                    <p>A historical cutoff is a recorded past closing rank for a college-course-category combination in the source data. Compare like with like: the same course, category, and (where the source records it) year and round.</p>
+                    <ul class="guidance-bullet-list">
+                        <li>Compare course-wise, category-wise, and college-wise records only when the underlying records are comparable.</li>
+                        <li>A change in seats, applicant choices, rules, or round conditions can change future outcomes; historical data does not predict a guaranteed cutoff.</li>
+                        <li>Keep observed historical cutoffs separate from Random Forest estimates shown by this project.</li>
+                        <li>If a year or round is not recorded for a source record, do not infer it or use it as a year-by-year trend.</li>
+                    </ul>
+                    {% if college %}
+                    <a class="btn btn-secondary" href="{{ url_for('college_detail', college_code=college.college_code) }}#historicalCutoffAnalysis">Open {{ college.college_code }} historical cutoff analysis</a>
+                    {% else %}
+                    <p>Historical category cutoffs are available in the analysis on each college's detail page when records exist.</p>
+                    <a class="btn btn-secondary" href="{{ url_for('colleges_directory') }}">Choose a college to view its cutoff analysis</a>
+                    {% endif %}
+                </section>
+
+                <section class="card guidance-section" id="comparison">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M9 3v18M15 3v18M9 8h6M9 16h6"></path></svg>
+                    </span>
+                    <h2>9. College Comparison Guidance</h2>
+                    <p>Use the existing College Directory and college detail pages as the source for the fields below; verify critical decisions with KEA and the college.</p>
+                    <div class="guidance-compare-grid">
+                        <div><strong>Identity</strong><span>College name and KCET code</span></div>
+                        <div><strong>Institution</strong><span>College type and district/location</span></div>
+                        <div><strong>Course</strong><span>Branches listed as offered in the project directory</span></div>
+                        <div><strong>Official source</strong><span>Website link where verified in the directory</span></div>
+                        <div><strong>Cutoff context</strong><span>Available actual historical records, separate from predictions</span></div>
+                        <div><strong>Your fit</strong><span>Travel, learning interests, and information confirmed directly with the institution</span></div>
+                    </div>
+                    <a class="btn btn-secondary" href="{{ url_for('colleges_directory') }}">Compare colleges in the directory</a>
+                </section>
+
+                <section class="card guidance-section" id="fees-scholarships">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20M6 15h.01M10 15h3"></path></svg>
+                    </span>
+                    <h2>10. Fees and Scholarship Guidance</h2>
+                    <p>Do not rely on a general estimate for payable fees. Tuition and other admission charges can depend on the course, institution, seat type, and current government/KEA orders.</p>
+                    <ul class="guidance-bullet-list">
+                        <li>Check the current KEA fee notice and the institution's official fee information before accepting a seat.</li>
+                        <li>Ask the college to identify tuition separately from other charges, deposits, hostel costs, and optional services.</li>
+                        <li>Government, aided, private, and university fee arrangements may differ; confirm the applicable seat/course and current order rather than assuming a rate from the college type alone.</li>
+                        <li>For scholarships, verify the current scheme, eligibility, required records, application window, and renewal rules on the relevant official portal.</li>
+                    </ul>
+                    <a class="inline-link" href="https://ssp.karnataka.gov.in/" target="_blank" rel="noopener noreferrer">Open Karnataka State Scholarship Portal &nearr;</a>
+                </section>
+
+                <section class="card guidance-section" id="notifications">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>
+                    </span>
+                    <h2>11. Important KEA Notifications</h2>
+                    <p>Use the official KEA portal and the current UGCET admission page for published updates. Watch for notices covering:</p>
+                    <ul class="guidance-notification-list">
+                        <li>Registration, application corrections, and eligibility updates</li>
+                        <li>Document verification and candidate portal instructions</li>
+                        <li>Option-entry opening, changes, and deadlines</li>
+                        <li>Mock allotment and final allotment announcements</li>
+                        <li>Round-specific seat acceptance, fee payment, and admission-order steps</li>
+                        <li>College reporting deadlines and any revised instructions</li>
+                    </ul>
+                    <p class="guidance-note">No dates are hardcoded here. Always check the latest notice for your admission year and re-check for revised schedules.</p>
+                    <a class="btn btn-primary" href="https://cetonline.karnataka.gov.in/kea/" target="_blank" rel="noopener noreferrer">Visit official KEA portal &nearr;</a>
+                </section>
+
+                <section class="card guidance-section" id="faq">
+                    <span class="guidance-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>
+                    </span>
+                    <h2>12. Frequently Asked Questions</h2>
+                    <div class="guidance-faq">
+                        <details><summary>1. What is KCET counselling?</summary><p>It is the KEA process for eligible candidates to enter options and participate in admission/seat allotment for covered courses, under the applicable year's rules.</p></details>
+                        <details><summary>2. Does my KCET rank guarantee a seat?</summary><p>No. Rank is one factor in merit and allotment. Eligibility, options, seat availability, category, and official rules also matter; only KEA's official allotment determines a seat.</p></details>
+                        <details><summary>3. What does a lower rank number generally mean?</summary><p>A lower rank number generally indicates a higher merit position. Consult the current bulletin for the applicable rank and allotment rules.</p></details>
+                        <details><summary>4. How should I use Safe and Likely labels?</summary><p>Treat them as estimates from this project's existing prediction and cutoff data, not a guarantee or official KEA status.</p></details>
+                        <details><summary>5. What is option entry?</summary><p>It is the submission of eligible college-course preferences through the official candidate portal during the period and under the conditions announced by KEA.</p></details>
+                        <details><summary>6. How should I order my options?</summary><p>Order eligible combinations by your genuine preference and include acceptable alternatives. Follow the current option-entry instructions.</p></details>
+                        <details><summary>7. Can I change options later?</summary><p>Change windows and permitted actions depend on the current schedule and round. Check the official notice before assuming edits are possible.</p></details>
+                        <details><summary>8. What is a mock allotment?</summary><p>If KEA publishes one, it is an indicative allotment based on the inputs and options considered for that mock. It is not the final allotment.</p></details>
+                        <details><summary>9. Is the document checklist complete for every student?</summary><p>No. It is a preparation aid. Your required records depend on the current bulletin and any eligibility or reservation claims.</p></details>
+                        <details><summary>10. Which category should I select?</summary><p>Select only the category that applies to you under current KEA rules and for which you can meet the prescribed documentation and verification requirements.</p></details>
+                        <details><summary>11. How do I compare historical cutoffs?</summary><p>Compare the same college, course, category, and recorded year/round where available. Past values do not guarantee future outcomes.</p></details>
+                        <details><summary>12. Are predicted cutoffs historical records?</summary><p>No. The project shows model estimates separately from actual historical cutoff records in the source dataset.</p></details>
+                        <details><summary>13. Where do I find current counselling dates?</summary><p>Use the official KEA portal and current UGCET notifications. Dates are not fixed in this guide and may be revised.</p></details>
+                        <details><summary>14. How much will my college fees be?</summary><p>Fees vary by applicable seat/course and current orders. Confirm the exact payable amount in the current KEA fee notice and with the institution.</p></details>
+                        <details><summary>15. What should I do after allotment?</summary><p>Read the round-specific KEA instructions for your result, complete the required action by the deadline, and follow the admission-order and reporting steps stated there.</p></details>
+                        <details><summary>16. Where can I check scholarship eligibility?</summary><p>Check the relevant official scholarship portal and scheme notice for current eligibility, deadlines, documents, and renewal conditions.</p></details>
+                        <details><summary>17. What if my certificate or eligibility claim is unclear?</summary><p>Consult the current KEA bulletin/notification or contact KEA through its published official channels before entering options or making a seat decision.</p></details>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

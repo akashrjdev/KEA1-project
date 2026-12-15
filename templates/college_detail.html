@@ -153,6 +153,93 @@
             </div>
         </div>
 
+        {% set fee_selected_course = selected_course if selected_course in details.offered_courses else (details.offered_courses[0] if details.offered_courses else '') %}
+        <section
+            class="card course-fee-section"
+            id="courseFeeDetails"
+            data-fees-url="{{ url_for('college_fee_data', college_code=col.college_code) }}"
+        >
+            <div class="course-fee-header">
+                <div>
+                    <span class="eyebrow">Official fee records only</span>
+                    <h2>Course-wise Fee Details</h2>
+                    <p>Select a course and, when supported by verified records, its admission category, quota, and academic year.</p>
+                </div>
+                <div class="course-fee-college">
+                    <strong>{{ col.college_name }}</strong>
+                    <span>KCET Code: {{ col.college_code }}</span>
+                </div>
+            </div>
+
+            <div class="course-fee-controls">
+                <div class="form-group">
+                    <label for="feeCourseSelect">Course / Engineering Branch</label>
+                    <select id="feeCourseSelect" {% if not details.offered_courses %}disabled{% endif %}>
+                        {% for course in details.offered_courses %}
+                        <option value="{{ course }}" {% if course == fee_selected_course %}selected{% endif %}>{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" hidden>
+                    <label for="feeCategorySelect">Admission Category</label>
+                    <select id="feeCategorySelect" disabled>
+                        <option value="">Select category</option>
+                    </select>
+                </div>
+                <div class="form-group" hidden>
+                    <label for="feeQuotaSelect">Admission Quota</label>
+                    <select id="feeQuotaSelect" disabled>
+                        <option value="">Select quota</option>
+                    </select>
+                </div>
+                <div class="form-group" hidden>
+                    <label for="feeAcademicYearSelect">Academic Year</label>
+                    <select id="feeAcademicYearSelect" disabled>
+                        <option value="">Select academic year</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="fee-loading-message" id="feeLoadingMessage" role="status" hidden>Loading fee records...</p>
+            <p class="fee-status-message" id="feeStatusMessage" role="status">Choose an offered course to check for verified fee information.</p>
+
+            <article class="fee-record-card" id="feeRecordCard" hidden>
+                <div class="fee-record-heading">
+                    <h3>Fee Breakdown</h3>
+                    <span class="badge" id="feeVerificationBadge"></span>
+                </div>
+                <div class="fee-amount-grid">
+                    <div class="fee-amount-item">
+                        <span>Tuition Fee</span>
+                        <strong id="feeTuitionAmount"></strong>
+                    </div>
+                    <div class="fee-amount-item">
+                        <span>Other Fees</span>
+                        <strong id="feeOtherAmount"></strong>
+                    </div>
+                    <div class="fee-amount-item fee-total-item">
+                        <span>Total Fee</span>
+                        <strong id="feeTotalAmount"></strong>
+                    </div>
+                </div>
+                <p class="fee-provisional-note" id="feeSourceStatusNote" hidden></p>
+                <dl class="fee-record-meta">
+                    <div><dt>Academic Year</dt><dd id="feeAcademicYear"></dd></div>
+                    <div><dt>Admission Category</dt><dd id="feeCategory"></dd></div>
+                    <div><dt>Admission Quota</dt><dd id="feeQuota"></dd></div>
+                    <div><dt>Last Verified</dt><dd id="feeLastVerified"></dd></div>
+                    <div><dt>Official Source URL</dt><dd id="feeSource"></dd></div>
+                </dl>
+                <p class="fee-scholarship-note">Scholarships and fee reimbursements are separate and are not deducted from these college fee figures.</p>
+            </article>
+
+            <section class="fee-unverified-section" id="unverifiedFeeSection" hidden>
+                <h3>Unverified fee information</h3>
+                <p>These records have not been verified and are not used to calculate totals. Confirm every amount with an official source.</p>
+                <div id="unverifiedFeeRecords"></div>
+            </section>
+        </section>
+
         {% set analysis_course = selected_course if selected_course in details.offered_courses else (details.offered_courses[0] if details.offered_courses else '') %}
         <section
             class="card cutoff-analysis"
@@ -164,6 +251,7 @@
                     <span class="eyebrow">Historical KCET Cutoff Analysis</span>
                     <h2>Course-wise Cutoff Analysis</h2>
                     <p>Select an offered course to compare the actual cutoff ranks recorded for this college.</p>
+                    <a class="inline-link guidance-history-link" href="{{ url_for('counselling_guidance', rank=student_rank, category=selected_category, course=selected_course, college_code=col.college_code) }}">Guidance for interpreting cutoffs &rarr;</a>
                 </div>
                 <div class="cutoff-course-select">
                     <label for="historicalCourseSelect">Course / Engineering Branch</label>
@@ -175,18 +263,7 @@
                 </div>
             </div>
 
-            <p class="cutoff-years" id="historicalYears" aria-live="polite">Checking available historical years...</p>
-
             <div class="cutoff-analysis-grid">
-                <article class="cutoff-chart-panel">
-                    <h3>Cutoff Rank Trend Across Years</h3>
-                    <p class="chart-note">A year-by-year trend is shown only when the source contains year-tagged records.</p>
-                    <div class="chart-message" id="cutoffTrendMessage" role="status">Loading cutoff data...</div>
-                    <div class="cutoff-chart-wrap" id="cutoffTrendChartWrap" hidden>
-                        <canvas id="cutoffTrendChart" aria-label="Historical cutoff rank trend by year" role="img"></canvas>
-                    </div>
-                </article>
-
                 <article class="cutoff-chart-panel">
                     <h3>Cutoff Rank by Category</h3>
                     <p class="chart-note">Only categories with a recorded cutoff are included.</p>
@@ -258,13 +335,6 @@
                 </table>
             </div>
         </div>
-
-        {% set chat_endpoint = url_for('college_chat_message', college_code=col.college_code) %}
-        {% set chat_college_code = col.college_code %}
-        {% set chat_college_name = col.college_name %}
-        {% set chat_selected_course = selected_course %}
-        {% set chat_selected_category = selected_category %}
-        {% include "_chatbot.html" %}
     </div>
 </section>
 {% endblock %}

@@ -12,6 +12,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 CSV_PATH = BASE_DIR / "kcet_2026_cleaned_cutoff_dataset(1).csv"
 META_PATH = BASE_DIR / "db" / "verified_metadata.json"
 SCHEMA_PATH = BASE_DIR / "db" / "schema.sql"
+FEE_DATA_PATH = BASE_DIR / "db" / "migrations" / "003_seed_kea_2026_27_provisional_fees.sql"
+PRIVATE_UNIVERSITY_FEE_DATA_PATH = (
+    BASE_DIR
+    / "db"
+    / "migrations"
+    / "004_seed_kea_2026_27_e235_private_university_fees.sql"
+)
 DB_PATH = BASE_DIR / "db" / "kcet_colleges.db"
 
 # Ordered rules to split embedded address strings out of CSV 'College Name' values
@@ -215,15 +222,18 @@ def build_maps_urls(college_name: str, address: str, city: str) -> tuple[str, st
 
 
 def main():
+    if DB_PATH.exists():
+        raise FileExistsError(
+            f"Refusing to overwrite the existing SQLite database: {DB_PATH}"
+        )
+
     df = pd.read_csv(CSV_PATH)
     with open(META_PATH, "r", encoding="utf-8") as f:
         meta = json.load(f)
 
-    if DB_PATH.exists():
-        DB_PATH.unlink()
-
     conn = sqlite3.connect(DB_PATH)
     try:
+        conn.execute("PRAGMA foreign_keys = ON")
         conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
 
         # Insert colleges
@@ -281,6 +291,11 @@ def main():
         conn.executemany(
             "INSERT INTO college_courses (college_code, course_name) VALUES (?, ?)",
             [(str(c).strip(), str(b).strip()) for c, b in pairs],
+        )
+
+        conn.executescript(FEE_DATA_PATH.read_text(encoding="utf-8"))
+        conn.executescript(
+            PRIVATE_UNIVERSITY_FEE_DATA_PATH.read_text(encoding="utf-8")
         )
 
         # Insert cutoffs

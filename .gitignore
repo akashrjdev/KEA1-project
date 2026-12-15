@@ -16,6 +16,7 @@ __pycache__/
 
 # Extracted large model artifacts (contained in KCET_Trained_Model.zip)
 model_artifacts/
+db/backups/
 
 # Build / distribution / editor artifacts
 .dist/
