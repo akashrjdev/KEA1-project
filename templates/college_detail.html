@@ -158,17 +158,27 @@
             class="card course-fee-section"
             id="courseFeeDetails"
             data-fees-url="{{ url_for('college_fee_data', college_code=col.college_code) }}"
+            data-kea-fee-url="{{ url_for('college_kea_fee_data', college_code=col.college_code) }}"
         >
             <div class="course-fee-header">
                 <div>
-                    <span class="eyebrow">Official fee records only</span>
+                    <span class="eyebrow">KEA Official Fee Structure</span>
                     <h2>Course-wise Fee Details</h2>
-                    <p>Select a course and, when supported by verified records, its admission category, quota, and academic year.</p>
+                    <p>Select a course, admission category, and eligibility condition to view the verified KEA fee breakup.</p>
                 </div>
                 <div class="course-fee-college">
                     <strong>{{ col.college_name }}</strong>
                     <span>KCET Code: {{ col.college_code }}</span>
                 </div>
+            </div>
+
+            <div class="kea-fee-actions kea-fee-actions-inline">
+                <a href="{{ url_for('official_fee_pdf') }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    View Official KEA Fee Structure PDF &nearr;
+                </a>
+                <a href="https://cetonline.karnataka.gov.in/kea/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                    Official KEA Website &nearr;
+                </a>
             </div>
 
             <div class="course-fee-controls">
@@ -180,16 +190,38 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group" hidden>
-                    <label for="feeCategorySelect">Admission Category</label>
-                    <select id="feeCategorySelect" disabled>
-                        <option value="">Select category</option>
+                <div class="form-group">
+                    <label for="feeCategorySelect">Student Admission Category</label>
+                    <select id="feeCategorySelect">
+                        {% for cat in fee_categories %}
+                        <option value="{{ cat }}" {% if initial_kea_fee and cat == initial_kea_fee.selected_category %}selected{% endif %}>
+                            {{ '1G (Category-1)' if cat == '1G' else cat }}
+                        </option>
+                        {% endfor %}
                     </select>
                 </div>
-                <div class="form-group" hidden>
-                    <label for="feeQuotaSelect">Admission Quota</label>
-                    <select id="feeQuotaSelect" disabled>
-                        <option value="">Select quota</option>
+                <div class="form-group" id="keaFeeIncomeGroup" {% if not initial_kea_fee or initial_kea_fee.selected_category not in ('SC', 'ST', '1G') %}hidden{% endif %}>
+                    <label for="keaFeeIncomeSelect">Income Eligibility</label>
+                    <select id="keaFeeIncomeSelect">
+                        <option value="eligible" selected>Eligible (Within KEA Income Limit)</option>
+                        <option value="above_limit">Above Income Limit (General Fee)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="feeQuotaSelect">Seat Type / Quota</label>
+                    <select id="feeQuotaSelect">
+                        {% if fee_structure and fee_structure.kea_college_type in ('VTU Constituent Colleges', 'University of Mysore') %}
+                        <option value="regular" selected>50% Government Quota Seat</option>
+                        <option value="lower_limit">50% Lower Limit Fee Seat</option>
+                        {% elif fee_structure and fee_structure.kea_college_type == 'Private Aided' %}
+                        <option value="regular" selected>Aided Course Seat</option>
+                        <option value="unaided_type_1">Unaided Course in Aided College (Type-1)</option>
+                        <option value="unaided_type_2">Unaided Course in Aided College (Type-2)</option>
+                        {% else %}
+                        <option value="regular" selected>Regular / Government Quota Seat</option>
+                        {% endif %}
+                        <option value="snq" {% if initial_kea_fee and initial_kea_fee.selected_category == 'SNQ' %}selected{% endif %}>SNQ Seat (Engineering Supernumerary Quota)</option>
+                        <option value="non_snq">Non-SNQ Seat (Regular Seat)</option>
                     </select>
                 </div>
                 <div class="form-group" hidden>
@@ -200,8 +232,129 @@
                 </div>
             </div>
 
-            <p class="fee-loading-message" id="feeLoadingMessage" role="status" hidden>Loading fee records...</p>
-            <p class="fee-status-message" id="feeStatusMessage" role="status">Choose an offered course to check for verified fee information.</p>
+            <p class="fee-loading-message" id="feeLoadingMessage" role="status" hidden>Loading fee details...</p>
+            <p class="fee-status-message" id="feeStatusMessage" role="status" hidden></p>
+
+            {% if initial_kea_fee %}
+            <article class="kea-fee-result-card" id="keaFeeResultCard">
+                <div class="kea-fee-result-top">
+                    <div>
+                        <span class="sb-label">Applicable Fee</span>
+                        <div class="kea-fee-primary-amount" id="keaApplicableFee">{{ initial_kea_fee.applicable_fee_display }}</div>
+                    </div>
+                    <div class="kea-fee-status-wrap">
+                        <span class="sb-label">Fee Classification Status</span>
+                        <span id="keaVerificationStatus" class="badge {% if initial_kea_fee.verification_status == 'verified' %}badge-safe{% else %}badge-stretch{% endif %}">
+                            {{ initial_kea_fee.status_label }}
+                        </span>
+                    </div>
+                </div>
+
+                {% if initial_kea_fee.verification_status != 'verified' %}
+                <div class="kea-fee-unverified-notice" id="keaUnverifiedNotice" role="status">
+                    <strong>College fee classification not verified:</strong> {{ initial_kea_fee.rule_explanation }}
+                </div>
+                {% else %}
+                <div class="kea-fee-unverified-notice" id="keaUnverifiedNotice" role="status" hidden></div>
+                {% endif %}
+
+                <dl class="kea-fee-meta">
+                    <div class="kea-fee-meta-item">
+                        <dt class="sb-label">College Type</dt>
+                        <dd class="sb-val" id="keaCollegeType">{{ initial_kea_fee.college_type }}</dd>
+                    </div>
+                    <div class="kea-fee-meta-item">
+                        <dt class="sb-label">Selected Course</dt>
+                        <dd class="sb-val" id="keaCourseName">{{ initial_kea_fee.course_name }}</dd>
+                    </div>
+                    <div class="kea-fee-meta-item">
+                        <dt class="sb-label">Selected Category</dt>
+                        <dd class="sb-val" id="keaSelectedCategory">{{ initial_kea_fee.selected_category }}</dd>
+                    </div>
+                    <div class="kea-fee-meta-item">
+                        <dt class="sb-label">SNQ Fee</dt>
+                        <dd class="sb-val" id="keaSnqFee">{{ initial_kea_fee.snq_fee_display }}</dd>
+                    </div>
+                    <div class="kea-fee-meta-item">
+                        <dt class="sb-label">University Fee</dt>
+                        <dd class="sb-val" id="keaUniversityFee">{{ initial_kea_fee.university_fee_display }}</dd>
+                    </div>
+                    <div class="kea-fee-meta-item">
+                        <dt class="sb-label">Fee Source &amp; PDF Page</dt>
+                        <dd class="sb-val" id="keaFeeSource">{{ initial_kea_fee.source_pdf }} (Page {{ initial_kea_fee.source_page }})</dd>
+                    </div>
+                </dl>
+
+                <div class="kea-fee-conditions">
+                    <p><strong>Income Eligibility Condition:</strong> <span id="keaIncomeCondition">{{ initial_kea_fee.income_condition }}</span></p>
+                    <p><strong>Fee Rule Explanation:</strong> <span id="keaRuleExplanation">{{ initial_kea_fee.rule_explanation }}</span></p>
+                </div>
+            </article>
+            {% endif %}
+
+            {% if fee_structure and fee_structure.rows %}
+            <details class="kea-fee-all-courses">
+                <summary>View Complete Course-wise KEA Fee Schedule ({{ fee_structure.rows|length }} entries)</summary>
+                <div class="table-wrap">
+                    <table class="results-table kea-fee-table">
+                        <thead>
+                            <tr>
+                                <th>Course Name</th>
+                                <th>General Category Fee <span class="th-sub">(GM, 2A, 2B, 3A, 3B)</span></th>
+                                <th>SNQ Fee <span class="th-sub">(Engineering)</span></th>
+                                <th>SC/ST Eligible Fee <span class="th-sub">(Income &le; ₹10L)</span></th>
+                                <th>Category-1 Eligible Fee <span class="th-sub">(Income &le; ₹2.5L)</span></th>
+                                <th>University Fee <span class="th-sub">(Included)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in fee_structure.rows %}
+                            <tr class="{% if row.is_selected %}highlight-row{% endif %}">
+                                <td data-label="Course Name">
+                                    <div>
+                                        {{ row.course_name }}
+                                        {% if row.is_selected %}
+                                        <span class="badge badge-info">Selected</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="cell-sub">{{ row.seat_tier }}{% if row.verified and row.course_group %} &bull; {{ row.course_group }}{% endif %}</div>
+                                </td>
+                                <td data-label="General Category Fee">
+                                    <span class="rank-num">{{ row.general_fee }}</span>
+                                    <div class="cell-sub">{{ 'GM, 2A, 2B, 3A, 3B; SC/ST > ₹10L; Cat-1 > ₹2.5L' if row.verified else 'College fee classification not verified' }}</div>
+                                </td>
+                                <td data-label="SNQ Fee">
+                                    <span class="rank-num">{{ row.snq_fee }}</span>
+                                    <div class="cell-sub">{{ 'SNQ Quota (Engineering)' if row.snq_fee != 'Not Available' else ('Not specified in KEA schedule' if row.verified else 'College fee classification not verified') }}</div>
+                                </td>
+                                <td data-label="SC/ST Eligible Fee">
+                                    <span class="rank-num">{{ row.sc_st_eligible_fee }}</span>
+                                    <div class="cell-sub">{{ 'Annual income up to ₹10.00 Lakhs' if row.verified else 'College fee classification not verified' }}</div>
+                                </td>
+                                <td data-label="Category-1 Eligible Fee">
+                                    <span class="rank-num">{{ row.category_1_eligible_fee }}</span>
+                                    <div class="cell-sub">{{ 'Annual income up to ₹2.5 Lakhs' if row.verified else 'College fee classification not verified' }}</div>
+                                </td>
+                                <td data-label="University Fee">
+                                    <span class="rank-num">{{ row.university_fee }}</span>
+                                    <div class="cell-sub">{{ 'Included in total fee (Arch: ₹13,070)' if row.verified else 'College fee classification not verified' }}</div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            {% endif %}
+
+            <div class="kea-fee-notes">
+                <strong>Official KEA Fee Schedule Notes (data/ugcet_2026_feesbreakupkannada.pdf, Page 1):</strong>
+                <ul>
+                    <li>General column includes SC/ST candidates with annual income above ₹10.00 Lakhs and Category-1 candidates with annual income above ₹2.5 Lakhs.</li>
+                    <li>University Fees included above: ₹12,320 (Engineering) and ₹13,070 (Architecture; ₹750 extra applies to Architecture courses).</li>
+                    <li>₹10,590 (₹10,000 + ₹590 miscellaneous) other fees is included for Government and Aided engineering colleges; ₹20,000 other fees is included for Unaided and Private / Deemed Universities engineering colleges.</li>
+                </ul>
+            </div>
 
             <article class="fee-record-card" id="feeRecordCard" hidden>
                 <div class="fee-record-heading">
@@ -279,7 +432,7 @@
             <div class="branches-header">
                 <div>
                     <h2>Courses Offered &amp; Cutoffs ({{ details.eval_category }})</h2>
-                    <p>Showing Random Forest predicted cutoffs alongside actual KCET historical cutoffs for category <strong>{{ details.eval_category }}</strong>.</p>
+                    <p>Showing 2025–26 ML predicted cutoffs alongside actual KEA UGCET-2025 cutoffs for category <strong>{{ details.eval_category }}</strong>.</p>
                 </div>
                 <form method="GET" action="{{ url_for('college_detail', college_code=col.college_code) }}" class="inline-cat-form">
                     {% if selected_course %}
@@ -290,9 +443,22 @@
                     {% endif %}
                     <label for="catSwitch">View Category:</label>
                     <select id="catSwitch" name="category" onchange="this.form.submit()">
+                        {% if rok_categories and hk_categories %}
+                        <optgroup label="Rest of Karnataka (ROK)">
+                            {% for cat in rok_categories %}
+                            <option value="{{ cat }}" {% if cat == details.eval_category %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="Hyderabad-Karnataka (371J / HK)">
+                            {% for cat in hk_categories %}
+                            <option value="{{ cat }}" {% if cat == details.eval_category %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% else %}
                         {% for cat in categories %}
                         <option value="{{ cat }}" {% if cat == details.eval_category %}selected{% endif %}>{{ cat }}</option>
                         {% endfor %}
+                        {% endif %}
                     </select>
                 </form>
             </div>
@@ -302,8 +468,8 @@
                     <thead>
                         <tr>
                             <th>Course / Engineering Branch</th>
-                            <th>Model Predicted Cutoff <span class="th-sub">(Random Forest)</span></th>
-                            <th>Actual Historical Cutoff <span class="th-sub">(KEA Dataset)</span></th>
+                            <th>Model Predicted Cutoff <span class="th-sub">(2025–26 ML Model)</span></th>
+                            <th>Actual Historical Cutoff <span class="th-sub">(KEA UGCET-2025)</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -327,6 +493,9 @@
                                 <span class="rank-num rank-actual">{{ "{:,.0f}".format(b.actual_cutoff) }}</span>
                                 {% else %}
                                 <span class="muted-text">Not listed for {{ details.eval_category }}</span>
+                                {% if b.reference_cutoff is not none %}
+                                <div class="cell-sub">Ref. {{ b.reference_category }} Cutoff: {{ "{:,.0f}".format(b.reference_cutoff) }}</div>
+                                {% endif %}
                                 {% endif %}
                             </td>
                         </tr>

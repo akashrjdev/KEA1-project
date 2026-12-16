@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, render_template, request
+from flask import Flask, abort, jsonify, render_template, request, send_file
 
 from fee_service import CollegeFeeService, InvalidFeeSelection
 from ml_service import KCETPredictorService
@@ -169,14 +169,78 @@ def college_detail(college_code: str):
         abort(404)
 
     options = predictor.get_form_options()
+    fee_structure = fee_service.get_college_fee_structure(
+        college_code=code,
+        offered_courses=details["offered_courses"],
+        selected_course=selected_course,
+    )
+    initial_fee_course = (
+        selected_course
+        if selected_course in details["offered_courses"]
+        else (details["offered_courses"][0] if details["offered_courses"] else "")
+    )
+    try:
+        initial_kea_fee = fee_service.get_college_fee(
+            college_code=code,
+            course_name=initial_fee_course,
+            category=selected_category or "GM",
+        )
+    except InvalidFeeSelection:
+        initial_kea_fee = fee_service.get_college_fee(
+            college_code=code,
+            course_name=initial_fee_course,
+            category="GM",
+        )
     return render_template(
         "college_detail.html",
         details=details,
+        fee_structure=fee_structure,
+        initial_kea_fee=initial_kea_fee,
+        fee_categories=fee_service.FEE_CATEGORIES,
         categories=options["categories"],
+        rok_categories=options["rok_categories"],
+        hk_categories=options["hk_categories"],
         student_rank=student_rank,
         selected_course=selected_course,
         selected_category=selected_category,
     )
+
+
+@app.route("/api/college/<college_code>/kea-fee", methods=["GET"])
+def college_kea_fee_data(college_code: str):
+    """Return calculated KEA 2026-27 fee for a college, course, category, and eligibility."""
+    code = college_code.strip().upper()
+    course_name = (request.args.get("course") or "").strip()
+    category = (request.args.get("category") or "GM").strip()
+    income_eligibility = (request.args.get("income_eligibility") or "eligible").strip()
+    seat_type = (request.args.get("seat_type") or "regular").strip()
+    if any(len(v) > 200 for v in (course_name, category, income_eligibility, seat_type)):
+        return jsonify({"error": "Invalid fee query parameters."}), 400
+    try:
+        data = fee_service.get_college_fee(
+            college_code=code,
+            course_name=course_name,
+            category=category,
+            income_eligibility=income_eligibility,
+            seat_type=seat_type,
+        )
+    except InvalidFeeSelection as error:
+        return jsonify({"error": str(error)}), 400
+    if data is None:
+        return jsonify({"error": "College not found."}), 404
+    return jsonify(data)
+
+
+KEA_FEE_PDF_PATH = (BASE_DIR / "data" / "ugcet_2026_feesbreakupkannada.pdf").resolve()
+
+
+@app.route("/official-kea-fee-structure.pdf", methods=["GET"])
+def official_fee_pdf():
+    """Serve the official KEA 2026-27 fee schedule PDF from data/ugcet_2026_feesbreakupkannada.pdf."""
+    data_dir = (BASE_DIR / "data").resolve()
+    if KEA_FEE_PDF_PATH.parent != data_dir or not KEA_FEE_PDF_PATH.is_file():
+        abort(404)
+    return send_file(KEA_FEE_PDF_PATH, mimetype="application/pdf")
 
 
 @app.route("/api/college/<college_code>/cutoffs", methods=["GET"])
@@ -221,7 +285,7 @@ def college_fee_data(college_code: str):
 
 @app.route("/colleges", methods=["GET"])
 def colleges_directory():
-    """Browse all 242 verified KCET engineering colleges."""
+    """Browse all verified KCET engineering colleges."""
     search = (request.args.get("q") or "").strip()
     district = (request.args.get("district") or "").strip()
     data = predictor.list_all_colleges(search=search, district=district)
@@ -275,4 +339,10 @@ def counselling_guidance():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    try:
+        from waitress import serve
+
+        print("Serving KCET Predictor at http://127.0.0.1:5000 (Waitress WSGI)")
+        serve(app, host="127.0.0.1", port=5000)
+    except ImportError:
+        app.run(host="127.0.0.1", port=5000, debug=False)

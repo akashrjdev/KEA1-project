@@ -92,8 +92,8 @@
                             <th>Code</th>
                             <th>College Name</th>
                             <th>City / District</th>
-                            <th>Model Predicted Cutoff <span class="th-sub">(Random Forest)</span></th>
-                            <th>Actual Historical Cutoff <span class="th-sub">(KEA Dataset)</span></th>
+                            <th>Model Predicted Cutoff <span class="th-sub">(2025–26 ML Model)</span></th>
+                            <th>Actual Historical Cutoff <span class="th-sub">(KEA UGCET-2025)</span></th>
                             <th>Status</th>
                         </tr>
                     </thead>
@@ -129,14 +129,17 @@
                             </td>
                             <td data-label="Predicted Cutoff">
                                 <span class="rank-num rank-pred">{{ "{:,.0f}".format(item.predicted_cutoff) }}</span>
-                                <div class="cell-sub">RF Estimate</div>
+                                <div class="cell-sub">{{ 'HK Model Estimate' if category.endswith('H') else 'ROK Model Estimate' }}</div>
                             </td>
                             <td data-label="Actual Cutoff">
                                 {% if item.actual_cutoff is not none %}
                                 <span class="rank-num rank-actual">{{ "{:,.0f}".format(item.actual_cutoff) }}</span>
-                                <div class="cell-sub">Dataset Cutoff</div>
+                                <div class="cell-sub">UGCET-2025 ({{ category }})</div>
                                 {% else %}
                                 <span class="muted-text">Not listed for {{ category }}</span>
+                                {% if item.reference_cutoff is not none %}
+                                <div class="cell-sub">Ref. {{ item.reference_category }} Cutoff: {{ "{:,.0f}".format(item.reference_cutoff) }}</div>
+                                {% endif %}
                                 {% endif %}
                             </td>
                             <td data-label="Status">

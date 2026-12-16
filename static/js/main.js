@@ -47,17 +47,19 @@ document.addEventListener("DOMContentLoaded", function () {
                     categoryMessage.hidden = true;
                     categoryWrap.hidden = false;
                     const chartStyles = getComputedStyle(document.documentElement);
+                    const catCountLabel = `${categoryCutoffs.length} ${categoryCutoffs.length === 1 ? "category" : "categories"} recorded`;
                     categoryChart = new Chart(document.getElementById("cutoffCategoryChart"), {
                         type: "bar",
                         data: {
                             labels: categoryCutoffs.map((item) => item.category),
                             datasets: [{
-                                label: "Actual cutoff rank (year not recorded)",
+                                label: "Actual cutoff rank (KEA UGCET-2025)",
                                 data: categoryCutoffs.map((item) => item.cutoff_rank),
                                 backgroundColor: chartStyles.getPropertyValue("--chart-primary-soft").trim(),
                                 borderColor: chartStyles.getPropertyValue("--chart-primary").trim(),
                                 borderWidth: 1,
                                 borderRadius: 5,
+                                maxBarThickness: 52,
                             }],
                         },
                         options: {
@@ -67,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             plugins: {
                                 title: {
                                     display: true,
-                                    text: `Actual cutoff ranks — ${courseName}`,
+                                    text: `Actual cutoff ranks — ${courseName} (${catCountLabel})`,
                                     color: chartStyles.getPropertyValue("--text").trim(),
                                 },
                                 legend: {
@@ -83,7 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     callbacks: {
                                         title: (items) => `Category: ${items[0].label}`,
                                         label: (context) =>
-                                            `Cutoff rank: ${context.parsed.y} · ${courseName} · year not recorded`,
+                                            `Cutoff rank: ${context.parsed.y.toLocaleString()} · ${courseName} · KEA UGCET-2025`,
                                     },
                                 },
                             },
@@ -334,335 +336,124 @@ document.addEventListener("DOMContentLoaded", function () {
         guidanceSections.forEach((section) => sectionObserver.observe(section));
     }
 
+    // 3. Course-wise Fee Details (KEA 2026-27 Fee Structure inside #courseFeeDetails)
     const feeSection = document.getElementById("courseFeeDetails");
     if (feeSection) {
         const feeCourseSelect = document.getElementById("feeCourseSelect");
         const categorySelect = document.getElementById("feeCategorySelect");
+        const incomeGroup = document.getElementById("keaFeeIncomeGroup");
+        const incomeSelect = document.getElementById("keaFeeIncomeSelect");
         const quotaSelect = document.getElementById("feeQuotaSelect");
         const yearSelect = document.getElementById("feeAcademicYearSelect");
-        const categoryField = categorySelect.closest(".form-group");
-        const quotaField = quotaSelect.closest(".form-group");
-        const yearField = yearSelect.closest(".form-group");
         const loadingMessage = document.getElementById("feeLoadingMessage");
         const statusMessage = document.getElementById("feeStatusMessage");
-        const recordCard = document.getElementById("feeRecordCard");
-        const unverifiedSection = document.getElementById("unverifiedFeeSection");
-        const unverifiedRecords = document.getElementById("unverifiedFeeRecords");
-        let latestFeeRequest = 0;
+        let latestKeaRequest = 0;
 
-        function setSelectOptions(select, values, placeholder, selectedValue) {
-            select.replaceChildren();
-            const placeholderOption = document.createElement("option");
-            placeholderOption.value = "";
-            placeholderOption.textContent = placeholder;
-            select.appendChild(placeholderOption);
-
-            values.forEach((value) => {
-                const option = document.createElement("option");
-                option.value = value;
-                option.textContent = value === "ALL" ? "All categories (per source)" : value;
-                select.appendChild(option);
-            });
-
-            select.value = values.includes(selectedValue) ? selectedValue : "";
-            select.disabled = values.length === 0;
+        function syncIncomeControlLabels() {
+            const cat = categorySelect ? categorySelect.value : "GM";
+            const isIncomeCat = cat === "SC" || cat === "ST" || cat === "1G";
+            if (incomeGroup) {
+                incomeGroup.hidden = !isIncomeCat;
+            }
+            if (incomeSelect && isIncomeCat) {
+                const limitText = cat === "1G" ? "₹2.5 Lakhs" : "₹10.00 Lakhs";
+                incomeSelect.options[0].textContent = `Annual income up to ${limitText} (Eligible)`;
+                incomeSelect.options[1].textContent = `Annual income above ${limitText} (General fee)`;
+            }
         }
 
-        function formatFeeAmount(value) {
-            if (value === null || value === undefined) {
-                return "Fee information not available";
-            }
-            const amount = Number(value);
-            if (!Number.isFinite(amount)) {
-                return "Fee information not available";
-            }
-            return new Intl.NumberFormat("en-IN", {
-                style: "currency",
-                currency: "INR",
-                maximumFractionDigits: 2,
-            }).format(amount);
-        }
+        async function refreshKeaFee() {
+            const keaFeeUrl = feeSection.dataset.keaFeeUrl;
+            if (!keaFeeUrl || !feeCourseSelect || !categorySelect) return;
+            syncIncomeControlLabels();
 
-        function setSourceLink(container, sourceUrl, label) {
-            container.replaceChildren();
-            if (!sourceUrl) {
-                container.textContent = "Fee information not available";
-                return;
-            }
-
-            let parsedUrl;
-            try {
-                parsedUrl = new URL(sourceUrl);
-            } catch (error) {
-                container.textContent = "Source URL not available";
-                return;
-            }
-            if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
-                container.textContent = "Source URL not available";
-                return;
-            }
-
-            const link = document.createElement("a");
-            link.href = parsedUrl.href;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = label;
-            container.appendChild(link);
-        }
-
-        function renderVerifiedRecord(record) {
-            if (!record) {
-                recordCard.hidden = true;
-                return;
-            }
-
-            document.getElementById("feeTuitionAmount").textContent =
-                formatFeeAmount(record.tuition_fee);
-            document.getElementById("feeOtherAmount").textContent =
-                formatFeeAmount(record.other_fee);
-            document.getElementById("feeTotalAmount").textContent =
-                formatFeeAmount(record.total_fee);
-            document.getElementById("feeAcademicYear").textContent =
-                record.academic_year || "Fee information not available";
-            document.getElementById("feeCategory").textContent =
-                record.category === "ALL" ? "All categories (per source)" : record.category;
-            document.getElementById("feeQuota").textContent =
-                record.quota || "Fee information not available";
-            document.getElementById("feeLastVerified").textContent =
-                record.last_verified || "Fee information not available";
-            const verificationBadge = document.getElementById("feeVerificationBadge");
-            const isVerified = record.verification_status === "verified";
-            const isProvisional = isVerified && record.source_status === "provisional";
-            verificationBadge.textContent = !isVerified
-                ? "Unverified"
-                : isProvisional
-                    ? "Verified source (provisional)"
-                    : record.source_status === "final"
-                        ? "Verified"
-                        : "Verified source (status unspecified)";
-            verificationBadge.className = !isVerified
-                ? "badge badge-fee-unverified"
-                : isProvisional
-                    ? "badge badge-fee-provisional"
-                    : "badge badge-fee-verified";
-            const sourceStatusNote = document.getElementById("feeSourceStatusNote");
-            sourceStatusNote.hidden = !isProvisional;
-            sourceStatusNote.textContent =
-                "This is the provisional total published in KEA's 2026-27 schedule. " +
-                "The notice lists INR 10,590 in other fees and INR 12,320 in university fees as included; " +
-                "it does not publish a complete tuition/other-fee breakdown for this record. " +
-                "Check for later KEA updates before payment.";
-            setSourceLink(
-                document.getElementById("feeSource"),
-                record.source_url,
-                isProvisional
-                    ? "Open official KEA provisional fee schedule"
-                    : "Open official fee source"
+            const url = new URL(keaFeeUrl, window.location.origin);
+            url.searchParams.set("course", feeCourseSelect.value);
+            url.searchParams.set("category", categorySelect.value || "GM");
+            url.searchParams.set(
+                "income_eligibility",
+                incomeSelect && incomeGroup && !incomeGroup.hidden ? incomeSelect.value : "eligible"
             );
-            recordCard.hidden = false;
-        }
+            url.searchParams.set("seat_type", quotaSelect ? quotaSelect.value : "regular");
 
-        function renderUnverifiedRecords(records) {
-            unverifiedRecords.replaceChildren();
-            if (!records.length) {
-                unverifiedSection.hidden = true;
-                return;
-            }
-
-            records.forEach((record) => {
-                const card = document.createElement("article");
-                card.className = "fee-unverified-card";
-                const heading = document.createElement("h4");
-                heading.textContent =
-                    `${record.category} · ${record.quota} · ${record.academic_year} — Unverified`;
-                card.appendChild(heading);
-
-                const amounts = document.createElement("p");
-                amounts.textContent =
-                    `Tuition: ${formatFeeAmount(record.tuition_fee)} · ` +
-                    `Other fees: ${formatFeeAmount(record.other_fee)} · ` +
-                    "Total: not calculated (unverified)";
-                card.appendChild(amounts);
-
-                if (record.source_url) {
-                    const source = document.createElement("p");
-                    setSourceLink(source, record.source_url, "Source supplied (not verified)");
-                    card.appendChild(source);
-                }
-                unverifiedRecords.appendChild(card);
-            });
-            unverifiedSection.hidden = false;
-        }
-
-        function showFeeStatus(message, isError) {
-            statusMessage.textContent = message;
-            statusMessage.classList.toggle("is-error", Boolean(isError));
-            statusMessage.hidden = false;
-        }
-
-        async function loadFeeOptions(level) {
-            const courseName = feeCourseSelect ? feeCourseSelect.value : "";
-            const requestId = ++latestFeeRequest;
-            if (!courseName) {
-                categoryField.hidden = true;
-                quotaField.hidden = true;
-                yearField.hidden = true;
-                loadingMessage.hidden = true;
-                recordCard.hidden = true;
-                unverifiedSection.hidden = true;
-                showFeeStatus(
-                    "Verified fee information is currently unavailable for this selection.",
-                    false
-                );
-                return;
-            }
-
-            const category = categorySelect.value;
-            const quota = quotaSelect.value;
-            const academicYear = yearSelect.value;
-            if (level === "course") {
-                categoryField.hidden = true;
-                quotaField.hidden = true;
-                yearField.hidden = true;
-            } else if (level === "category") {
-                quotaField.hidden = true;
-                yearField.hidden = true;
-            } else if (level === "quota") {
-                yearField.hidden = true;
-            }
-            const url = new URL(feeSection.dataset.feesUrl, window.location.origin);
-            url.searchParams.set("course", courseName);
-            if (level !== "course" && category) {
-                url.searchParams.set("category", category);
-            }
-            if ((level === "quota" || level === "year") && quota) {
-                url.searchParams.set("quota", quota);
-            }
-            if (level === "year" && academicYear) {
-                url.searchParams.set("academic_year", academicYear);
-            }
-
-            loadingMessage.hidden = false;
-            statusMessage.hidden = true;
-            recordCard.hidden = true;
-            unverifiedSection.hidden = true;
+            const requestId = ++latestKeaRequest;
+            if (loadingMessage) loadingMessage.hidden = false;
+            if (statusMessage) statusMessage.hidden = true;
 
             try {
-                const response = await fetch(url, {
-                    headers: { Accept: "application/json" },
-                });
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.error || "Unable to load fee information.");
-                }
-                if (requestId !== latestFeeRequest) {
+                const resp = await fetch(url, { headers: { Accept: "application/json" } });
+                const data = await resp.json();
+                if (requestId !== latestKeaRequest) return;
+                if (!resp.ok) {
+                    if (statusMessage) {
+                        statusMessage.textContent = data.error || "Unable to load fee details.";
+                        statusMessage.classList.add("is-error");
+                        statusMessage.hidden = false;
+                    }
                     return;
                 }
 
-                const currentCategory = level === "course" ? "" : category;
-                setSelectOptions(
-                    categorySelect,
-                    data.categories,
-                    "Select category",
-                    currentCategory
-                );
-                categoryField.hidden = data.categories.length === 0;
-                const selectedCategory = categorySelect.value;
+                const setText = (id, value) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = value;
+                };
+                setText("keaApplicableFee", data.applicable_fee_display);
+                setText("keaCollegeType", data.college_type);
+                setText("keaCourseName", data.course_name);
+                setText("keaSelectedCategory", data.selected_category);
+                setText("keaSnqFee", data.snq_fee_display);
+                setText("keaUniversityFee", data.university_fee_display);
+                setText("keaFeeSource", `${data.source_pdf} (Page ${data.source_page})`);
+                setText("keaIncomeCondition", data.income_condition);
+                setText("keaRuleExplanation", data.rule_explanation);
 
-                const currentQuota = level === "course" || level === "category" ? "" : quota;
-                setSelectOptions(
-                    quotaSelect,
-                    data.quotas,
-                    "Select quota",
-                    currentQuota
-                );
-                quotaField.hidden = !selectedCategory || data.quotas.length === 0;
-                quotaSelect.disabled = !selectedCategory || data.quotas.length === 0;
-                const selectedQuota = quotaSelect.value;
+                const statusBadge = document.getElementById("keaVerificationStatus");
+                if (statusBadge) {
+                    statusBadge.textContent = data.status_label;
+                    statusBadge.className =
+                        data.verification_status === "verified" ? "badge badge-safe" : "badge badge-stretch";
+                }
 
-                const currentYear =
-                    level === "course" || level === "category" || level === "quota"
-                        ? ""
-                        : academicYear;
-                setSelectOptions(
-                    yearSelect,
-                    data.academic_years,
-                    "Select academic year",
-                    currentYear
-                );
-                yearField.hidden = !selectedQuota || data.academic_years.length === 0;
-                yearSelect.disabled = !selectedQuota || data.academic_years.length === 0;
-
-                renderUnverifiedRecords(data.unverified_records);
-
-                const selectedRecord =
-                    selectedCategory && selectedQuota && yearSelect.value
-                        ? data.records.find(
-                              (record) =>
-                                  record.category === selectedCategory &&
-                                  record.quota === selectedQuota &&
-                                  record.academic_year === yearSelect.value
-                          )
-                        : null;
-                renderVerifiedRecord(selectedRecord || null);
-
-                if (selectedRecord) {
-                    statusMessage.hidden = true;
-                } else if (data.categories.length === 0) {
-                    showFeeStatus(
-                        "Verified fee information is currently unavailable for this selection.",
-                        false
-                    );
-                } else if (!selectedCategory) {
-                    showFeeStatus(
-                        "Select an admission category supported by verified records.",
-                        false
-                    );
-                } else if (!selectedQuota) {
-                    showFeeStatus(
-                        data.quotas.length
-                            ? "Select a verified admission quota."
-                            : "Verified fee information is currently unavailable for this selection.",
-                        false
-                    );
-                } else if (!yearSelect.value) {
-                    showFeeStatus(
-                        data.academic_years.length
-                            ? "Select an academic year with a verified fee record."
-                            : "Verified fee information is currently unavailable for this selection.",
-                        false
-                    );
-                } else {
-                    showFeeStatus(
-                        "Verified fee information is currently unavailable for this selection.",
-                        false
-                    );
+                const unverifiedNotice = document.getElementById("keaUnverifiedNotice");
+                if (unverifiedNotice) {
+                    if (data.verification_status === "verified") {
+                        unverifiedNotice.hidden = true;
+                    } else {
+                        unverifiedNotice.replaceChildren();
+                        const strong = document.createElement("strong");
+                        strong.textContent = "College fee classification not verified: ";
+                        unverifiedNotice.appendChild(strong);
+                        unverifiedNotice.appendChild(document.createTextNode(data.rule_explanation || ""));
+                        unverifiedNotice.hidden = false;
+                    }
                 }
             } catch (error) {
-                if (requestId === latestFeeRequest) {
-                    console.error("Unable to load college fee information:", error);
-                    renderVerifiedRecord(null);
-                    renderUnverifiedRecords([]);
-                    showFeeStatus(
-                        error.message || "Unable to load fee information. Please try again.",
-                        true
-                    );
+                if (requestId === latestKeaRequest && statusMessage) {
+                    statusMessage.textContent = error.message || "Unable to load fee details.";
+                    statusMessage.classList.add("is-error");
+                    statusMessage.hidden = false;
                 }
             } finally {
-                if (requestId === latestFeeRequest) {
+                if (requestId === latestKeaRequest && loadingMessage) {
                     loadingMessage.hidden = true;
                 }
             }
         }
 
-        if (feeCourseSelect) {
-            feeCourseSelect.addEventListener("change", () => loadFeeOptions("course"));
-            if (feeCourseSelect.value) {
-                loadFeeOptions("course");
-            }
+        syncIncomeControlLabels();
+        if (feeCourseSelect) feeCourseSelect.addEventListener("change", refreshKeaFee);
+        if (categorySelect) {
+            categorySelect.addEventListener("change", () => {
+                if (quotaSelect && categorySelect.value === "SNQ") {
+                    quotaSelect.value = "snq";
+                } else if (quotaSelect && quotaSelect.value === "snq") {
+                    quotaSelect.value = "regular";
+                }
+                refreshKeaFee();
+            });
         }
-        categorySelect.addEventListener("change", () => loadFeeOptions("category"));
-        quotaSelect.addEventListener("change", () => loadFeeOptions("quota"));
-        yearSelect.addEventListener("change", () => loadFeeOptions("year"));
+        if (incomeSelect) incomeSelect.addEventListener("change", refreshKeaFee);
+        if (quotaSelect) quotaSelect.addEventListener("change", refreshKeaFee);
+        if (yearSelect) yearSelect.addEventListener("change", refreshKeaFee);
     }
 });

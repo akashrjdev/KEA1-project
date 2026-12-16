@@ -3,6 +3,8 @@
 import json
 import re
 import sqlite3
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -10,6 +12,8 @@ import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 CSV_PATH = BASE_DIR / "kcet_2026_cleaned_cutoff_dataset(1).csv"
+ROK_XLSX_PATH = BASE_DIR / "ugcet_2025_rest_of_karnataka_cutoff_dataset.xlsx"
+HK_XLSX_PATH = BASE_DIR / "ugcet_2025_kalyana_karnataka_cutoff_dataset (2).xlsx"
 META_PATH = BASE_DIR / "db" / "verified_metadata.json"
 SCHEMA_PATH = BASE_DIR / "db" / "schema.sql"
 FEE_DATA_PATH = BASE_DIR / "db" / "migrations" / "003_seed_kea_2026_27_provisional_fees.sql"
@@ -221,13 +225,113 @@ def build_maps_urls(college_name: str, address: str, city: str) -> tuple[str, st
     return embed_url, direct_url
 
 
+def read_xlsx_table(path: Path) -> pd.DataFrame:
+    """Read sheet1 of an .xlsx workbook without requiring external Excel dependencies."""
+    ns_uri = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    ns = {"s": ns_uri}
+    with zipfile.ZipFile(path) as zf:
+        shared_strings: list[str] = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            sst_root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in sst_root.findall("s:si", ns):
+                shared_strings.append(
+                    "".join(t.text or "" for t in si.iter(f"{{{ns_uri}}}t"))
+                )
+
+        sheet_root = ET.fromstring(zf.read("xl/worksheets/sheet1.xml"))
+        rows: list[list[str]] = []
+        for row in sheet_root.findall(".//s:sheetData/s:row", ns):
+            cells: dict[int, str] = {}
+            for cell in row.findall("s:c", ns):
+                col_letters = re.match(r"[A-Z]+", cell.attrib.get("r", ""))
+                if not col_letters:
+                    continue
+                col_idx = 0
+                for ch in col_letters.group(0):
+                    col_idx = col_idx * 26 + (ord(ch) - ord("A") + 1)
+                cell_type = cell.attrib.get("t")
+                v_el = cell.find("s:v", ns)
+                is_el = cell.find("s:is", ns)
+                val = ""
+                if v_el is not None and v_el.text is not None:
+                    val = shared_strings[int(v_el.text)] if cell_type == "s" else v_el.text
+                elif is_el is not None:
+                    val = "".join(t.text or "" for t in is_el.iter(f"{{{ns_uri}}}t"))
+                cells[col_idx - 1] = val
+            if cells:
+                width = max(cells) + 1
+                rows.append([cells.get(i, "") for i in range(width)])
+
+    if not rows:
+        return pd.DataFrame(columns=["College Code", "College Name", "Course Name", "Category", "Cutoff Rank"])
+
+    headers = [h.strip() for h in rows[0]]
+    df = pd.DataFrame(rows[1:], columns=headers)
+    if "Course" in df.columns and "Course Name" not in df.columns:
+        df = df.rename(columns={"Course": "Course Name"})
+    return df
+
+
+IGNORED_OCR_COURSES = {
+    "BENGALURU SOUTH -",
+    "CA SITE NO. 6 &",
+    "MOODBIDRI,MANGALORE TQ-",
+    "QAMAR UL ISLAM COLONY,ROZA B,GULBARGA",
+    "RON ROAD,SOMAPURA,NARAGUND",
+    "SULLIA TALUK,DAKSHINA KANNADA -",
+    "B TECH IN",
+    "ENGINEERING",
+    "INTELLIGENCE AND MACHINE LEARNING",
+}
+
+COURSE_NAME_ALIASES = {
+    "AERONAUTICAL": "AERONAUTICAL ENGINEERING",
+    "ARTIFICIAL": "ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING",
+    "B TECH (HONS) COMPUTER SCIENCE AND ENGINEERING(DA TA SCIENCE)": "B TECH (HONS) COMPUTER SCIENCE AND ENGINEERING(DATA SCIENCE)",
+    "B TECH IN BIO- TECHNOLOGY": "B TECH IN BIO-TECHNOLOGY",
+    "B TECH IN COMPUTER SCIENCE & ENGG (ARTIFICIAL INTELLIGENCE AND FUTURE TECHNOLOGIES )": "B TECH IN COMPUTER SCIENCE & ENGG (ARTIFICIAL INTELLIGENCE AND FUTURE TECHNOLOGIES)",
+    "B TECH IN COMPUTER SCIENCE AND ENGINEERING(AR TIFICIAL INTELLIGENCE AND DATA SCIENCE)": "B TECH IN COMPUTER SCIENCE AND ENGINEERING(ARTIFICIAL INTELLIGENCE AND DATA SCIENCE)",
+    "B TECH IN COMPUTER SCIENCE AND ENGINEERING(BL OCK CHAIN)": "B TECH IN COMPUTER SCIENCE AND ENGINEERING(BLOCK CHAIN)",
+    "B TECH IN COMPUTER SCIENCE AND ENGINEERING(CY BER SECURITY)": "B TECH IN COMPUTER SCIENCE AND ENGINEERING(CYBER SECURITY)",
+    "B TECH IN COMPUTER SCIENCE AND ENGINEERING(DA TA SCIENCE)": "B TECH IN COMPUTER SCIENCE AND ENGINEERING(DATA SCIENCE)",
+    "B TECH IN COMPUTER SCIENCE AND ENGINEERING(IOT )": "B TECH IN COMPUTER SCIENCE AND ENGINEERING(IOT)",
+    "B TECH IN COMPUTER SCIENCE AND TECHNOLOGY(BIG DATA)": "B TECH IN COMPUTER SCIENCE AND TECHNOLOGY (BIG DATA)",
+    "B TECH IN COMPUTER SCIENCE AND TECHNOLOGY(DE V OPS)": "B TECH IN COMPUTER SCIENCE AND TECHNOLOGY (DEV OPS)",
+    "B Tech in Computer Science(Al &ML)": "B Tech in Computer Science(AI &ML)",
+    "B.TECH IN COMPUTER ENGINEERING(SO FTWARE PRODUCT DEVELOPMENT)": "B.TECH IN COMPUTER ENGINEERING(SOFTWARE PRODUCT DEVELOPMENT)",
+    "BTECH IN ELECTRONICS ENGINEERING(VLS I DESIGN & TECHNOLOGY)": "BTECH IN ELECTRONICS ENGINEERING(VLSI DESIGN & TECHNOLOGY)",
+    "COMPUTER SCIENCE AND ENGINEERING(AR TIFICAL INTELLIGENCE & DATA SCIENCE)": "COMPUTER SCIENCE AND ENGINEERING(ARTIFICAL INTELLIGENCE & DATA SCIENCE)",
+    "COMPUTER SCIENCE AND ENGINEERING(DA TA SCIENCE)": "COMPUTER SCIENCE AND ENGINEERING(DATA SCIENCE)",
+    "ELECTRONICS & INSTRUMENTATIO N ENGINEERING": "ELECTRONICS & INSTRUMENTATION ENGINEERING",
+    "ELECTRONICS AND INSTRUMENTATIO N ENGINEERING": "ELECTRONICS AND INSTRUMENTATION ENGINEERING",
+    "ELECTRONICS AND TELECOMMUNICA TION ENGINEERING": "ELECTRONICS AND TELECOMMUNICATION ENGINEERING",
+    "ELECTRONICS ENGINEERING(VLS I DESIGN & TECHNOLOGY)": "ELECTRONICS ENGINEERING(VLSI DESIGN & TECHNOLOGY)",
+}
+
+
+def load_source_dataframe(csv_path: Path, rok_xlsx_path: Path, hk_xlsx_path: Path) -> pd.DataFrame:
+    """Load cutoff rows from CSV when provided, or combined ROK + HK Excel workbooks."""
+    if csv_path.exists():
+        return pd.read_csv(csv_path)
+    frames = [read_xlsx_table(p) for p in (rok_xlsx_path, hk_xlsx_path) if p.exists()]
+    if not frames:
+        raise FileNotFoundError(
+            f"No dataset found at {csv_path}, {rok_xlsx_path}, or {hk_xlsx_path}"
+        )
+    df = pd.concat(frames, ignore_index=True)
+    df["Course Name"] = df["Course Name"].astype(str).str.strip()
+    df = df[~df["Course Name"].isin(IGNORED_OCR_COURSES)].copy()
+    df["Course Name"] = df["Course Name"].replace(COURSE_NAME_ALIASES)
+    return df
+
+
 def main():
     if DB_PATH.exists():
         raise FileExistsError(
             f"Refusing to overwrite the existing SQLite database: {DB_PATH}"
         )
 
-    df = pd.read_csv(CSV_PATH)
+    df = load_source_dataframe(CSV_PATH, ROK_XLSX_PATH, HK_XLSX_PATH)
     with open(META_PATH, "r", encoding="utf-8") as f:
         meta = json.load(f)
 

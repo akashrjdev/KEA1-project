@@ -8,8 +8,8 @@
             <span class="eyebrow">Karnataka Engineering Admissions</span>
             <h1>Find Suitable Engineering Colleges for Your KCET Rank</h1>
             <p class="lead">
-                Enter your KCET rank, reservation category, and preferred engineering branch to view
-                colleges ranked by your trained Random Forest model alongside actual historical KCET cutoff ranks.
+                Enter your KCET rank, reservation category (ROK or Hyderabad-Karnataka / 371J), and preferred
+                engineering branch to view colleges ranked by your 2025–26 ML models alongside actual KEA UGCET-2025 cutoff ranks.
             </p>
             <div class="stat-pills">
                 <div class="stat-pill">
@@ -67,9 +67,22 @@
                     <label for="category">2. Category</label>
                     <select id="category" name="category" required>
                         <option value="" disabled {% if not form_values or not form_values.category %}selected{% endif %}>-- Select Category --</option>
+                        {% if options.rok_categories and options.hk_categories %}
+                        <optgroup label="Rest of Karnataka (ROK — {{ options.rok_categories|length }})">
+                            {% for cat in options.rok_categories %}
+                            <option value="{{ cat }}" {% if form_values and form_values.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="Kalyana / Hyderabad-Karnataka (371J / HK — {{ options.hk_categories|length }})">
+                            {% for cat in options.hk_categories %}
+                            <option value="{{ cat }}" {% if form_values and form_values.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% else %}
                         {% for cat in options.categories %}
                         <option value="{{ cat }}" {% if form_values and form_values.category == cat %}selected{% endif %}>{{ cat }}</option>
                         {% endfor %}
+                        {% endif %}
                     </select>
                 </div>
 
@@ -92,37 +105,6 @@
 
                 <button type="submit" class="btn btn-primary btn-full">Predict Suitable Colleges</button>
             </form>
-        </div>
-    </div>
-</section>
-
-<section class="metrics-section">
-    <div class="container">
-        <div class="card metrics-card">
-            <div class="metrics-header">
-                <div>
-                    <h3>Trained Random Forest Model Performance</h3>
-                    <p>Loaded read-only from <code>kcet_model_performance.csv</code> (scikit-learn 1.6.1, 200 trees).</p>
-                </div>
-                <span class="badge badge-info">Read-Only Verified Model</span>
-            </div>
-            <div class="metrics-grid">
-                <div class="metric-box">
-                    <span class="metric-label">R² Score</span>
-                    <span class="metric-value">{{ "%.4f"|format(options.metrics.get("R2 Score", 0)) }}</span>
-                    <span class="metric-sub">{{ "%.2f"|format(options.metrics.get("R2 Percentage", 0)) }}% variance explained</span>
-                </div>
-                <div class="metric-box">
-                    <span class="metric-label">Mean Absolute Error (MAE)</span>
-                    <span class="metric-value">{{ "{:,.2f}".format(options.metrics.get("MAE", 0)) }}</span>
-                    <span class="metric-sub">Average rank prediction error</span>
-                </div>
-                <div class="metric-box">
-                    <span class="metric-label">Root Mean Squared Error (RMSE)</span>
-                    <span class="metric-value">{{ "{:,.2f}".format(options.metrics.get("RMSE", 0)) }}</span>
-                    <span class="metric-sub">Standard error spread</span>
-                </div>
-            </div>
         </div>
     </div>
 </section>

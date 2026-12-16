@@ -6,7 +6,7 @@ import csv
 import json
 import re
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import joblib
@@ -21,6 +21,13 @@ class ModelBundle:
     categories: list[str]
     model_courses: list[str]
     model_colleges: list[str]
+    hk_preprocessor: object | None = None
+    hk_model: object | None = None
+    hk_categories: frozenset[str] = field(default_factory=frozenset)
+    hk_courses: frozenset[str] = field(default_factory=frozenset)
+    rok_courses: frozenset[str] = field(default_factory=frozenset)
+    rok_course_lookup: dict[str, str] = field(default_factory=dict)
+    hk_course_lookup: dict[str, str] = field(default_factory=dict)
 
 
 class KCETPredictorService:
@@ -39,32 +46,113 @@ class KCETPredictorService:
         data = json.loads(meta_path.read_text(encoding="utf-8"))
         return {code: (entry.get("college_type") or "") for code, entry in data.items()}
 
+    @staticmethod
+    def _extract_preprocessor(model: object) -> object:
+        """Extract the fitted ColumnTransformer preprocessor from the loaded model pipeline."""
+        pipeline = getattr(model, "regressor_", model)
+        named_steps = getattr(pipeline, "named_steps", None)
+        if not named_steps or "preprocessor" not in named_steps:
+            raise ValueError("Loaded model does not contain a 'preprocessor' pipeline step.")
+        return named_steps["preprocessor"]
+
+    @staticmethod
+    def _extract_ohe_metadata(preprocessor: object) -> tuple[list[str], list[str], list[str]]:
+        """Extract college codes, courses, and categories from a fitted ColumnTransformer."""
+        ohe = preprocessor.named_transformers_["categorical"]
+        colleges = [str(x) for x in ohe.categories_[0]]
+        courses = [str(x) for x in ohe.categories_[1]]
+        categories = [str(x) for x in ohe.categories_[2]]
+        return colleges, courses, categories
+
+    @staticmethod
+    def _normalize_course_key(course_name: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", (course_name or "").lower())
+
+    @classmethod
+    def _build_course_lookup(cls, courses: list[str]) -> dict[str, str]:
+        lookup: dict[str, str] = {}
+        for c in courses:
+            key = cls._normalize_course_key(c)
+            if key and key not in lookup:
+                lookup[key] = c
+        return lookup
+
     def _load_artifacts(self) -> ModelBundle:
-        preprocessor_path = self.artifacts_dir / "kcet_preprocessor.pkl"
-        model_path = self.artifacts_dir / "kcet_random_forest.pkl"
+        rok_model_path = self.artifacts_dir / "KEA_2025_26_Trained_Model.pkl"
+        hk_model_path = self.artifacts_dir / "kcet_random_forest.pkl"
         metrics_path = self.artifacts_dir / "kcet_model_performance.csv"
 
-        preprocessor = joblib.load(preprocessor_path)
-        model = joblib.load(model_path)
+        rok_model = joblib.load(rok_model_path)
+        rok_preprocessor = self._extract_preprocessor(rok_model)
+        rok_colleges, rok_courses, rok_categories = self._extract_ohe_metadata(rok_preprocessor)
+
+        hk_model = joblib.load(hk_model_path)
+        hk_preprocessor = self._extract_preprocessor(hk_model)
+        hk_colleges, hk_courses, hk_categories = self._extract_ohe_metadata(hk_preprocessor)
 
         metrics: dict[str, float] = {}
         with open(metrics_path, "r", encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
                 metrics[row["Metric"].strip()] = float(row["Value"])
 
-        ohe = preprocessor.named_transformers_["categorical"]
-        model_colleges = [str(x) for x in ohe.categories_[0]]
-        model_courses = [str(x) for x in ohe.categories_[1]]
-        categories = [str(x) for x in ohe.categories_[2]]
+        all_colleges = sorted(set(rok_colleges) | set(hk_colleges))
+        all_courses = sorted(set(rok_courses) | set(hk_courses))
+        all_categories = sorted(set(rok_categories) | set(hk_categories))
 
         return ModelBundle(
-            preprocessor=preprocessor,
-            model=model,
+            preprocessor=rok_preprocessor,
+            model=rok_model,
             metrics=metrics,
-            categories=categories,
-            model_courses=model_courses,
-            model_colleges=model_colleges,
+            categories=all_categories,
+            model_courses=all_courses,
+            model_colleges=all_colleges,
+            hk_preprocessor=hk_preprocessor,
+            hk_model=hk_model,
+            hk_categories=frozenset(hk_categories),
+            hk_courses=frozenset(hk_courses),
+            rok_courses=frozenset(rok_courses),
+            rok_course_lookup=self._build_course_lookup(rok_courses),
+            hk_course_lookup=self._build_course_lookup(hk_courses),
         )
+
+    def _resolve_model_course(self, course_name: str, use_hk: bool) -> str:
+        """Map canonical DB course name to the exact string expected by the target model."""
+        raw_courses = self.bundle.hk_courses if use_hk else self.bundle.rok_courses
+        if course_name in raw_courses:
+            return course_name
+        lookup = self.bundle.hk_course_lookup if use_hk else self.bundle.rok_course_lookup
+        key = self._normalize_course_key(course_name)
+        if key in lookup:
+            return lookup[key]
+        # Handle OCR lowercase 'l' vs 'I' in 'AI &ML' and truncated HK names
+        alt_keys = {
+            "btechincomputerscienceaiml": "btechincomputersciencealml",
+            "aeronauticalengineering": "aeronautical",
+            "artificialintelligenceandmachinelearning": "artificial",
+        }
+        alt = alt_keys.get(key)
+        if alt and alt in lookup:
+            return lookup[alt]
+        return course_name
+
+    def _is_course_in_model(self, course_name: str, category: str) -> bool:
+        use_hk = category in self.bundle.hk_categories and self.bundle.hk_model is not None
+        raw_courses = self.bundle.hk_courses if use_hk else self.bundle.rok_courses
+        resolved = self._resolve_model_course(course_name, use_hk)
+        return resolved in raw_courses
+
+    def _predict_cutoffs(self, records: list[tuple[str, str, str]], category: str) -> object:
+        """Route prediction to the HK or ROK model based on the selected KCET category."""
+        use_hk = category in self.bundle.hk_categories and self.bundle.hk_model is not None
+        target_model = self.bundle.hk_model if use_hk else self.bundle.model
+        target_preprocessor = self.bundle.hk_preprocessor if use_hk else self.bundle.preprocessor
+        columns = list(target_preprocessor.feature_names_in_)
+        mapped_records = [
+            (code, self._resolve_model_course(cname, use_hk), cat)
+            for code, cname, cat in records
+        ]
+        input_df = pd.DataFrame(mapped_records, columns=columns)
+        return target_model.predict(input_df)
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
@@ -143,8 +231,13 @@ class KCETPredictorService:
             ).fetchone()
 
         categories = self.bundle.categories or db_categories
+        hk_set = self.bundle.hk_categories
+        rok_categories = sorted(cat for cat in categories if cat not in hk_set)
+        hk_categories = sorted(cat for cat in categories if cat in hk_set)
         return {
             "categories": categories,
+            "rok_categories": rok_categories,
+            "hk_categories": hk_categories,
             "courses": courses,
             "metrics": self.bundle.metrics,
             "colleges_count": stats["colleges_count"],
@@ -171,7 +264,7 @@ class KCETPredictorService:
         sort_clean = (sort_by or "status_asc").strip() or "status_asc"
 
         sql_where = ["cc.course_name = ?"]
-        sql_params: list[str] = [category, course_name]
+        sql_params: list[str] = [category, "GMH", "GM", course_name]
 
         if district_clean:
             sql_where.append("LOWER(TRIM(COALESCE(c.district, ''))) = LOWER(TRIM(?))")
@@ -213,13 +306,23 @@ class KCETPredictorService:
                 COALESCE(c.address, '') AS address,
                 COALESCE(c.contact_number, '') AS contact_number,
                 COALESCE(c.official_website, '') AS official_website,
-                cut.cutoff_rank AS actual_cutoff
+                cut.cutoff_rank AS actual_cutoff,
+                ref_gmh.cutoff_rank AS ref_gmh_cutoff,
+                ref_gm.cutoff_rank AS ref_gm_cutoff
             FROM college_courses cc
             JOIN colleges c ON c.college_code = cc.college_code
             LEFT JOIN cutoffs cut
                 ON cut.college_code = cc.college_code
                 AND cut.course_name = cc.course_name
                 AND cut.category = ?
+            LEFT JOIN cutoffs ref_gmh
+                ON ref_gmh.college_code = cc.college_code
+                AND ref_gmh.course_name = cc.course_name
+                AND ref_gmh.category = ?
+            LEFT JOIN cutoffs ref_gm
+                ON ref_gm.college_code = cc.college_code
+                AND ref_gm.course_name = cc.course_name
+                AND ref_gm.category = ?
             WHERE {' AND '.join(sql_where)}
             ORDER BY c.college_code
         """
@@ -236,24 +339,13 @@ class KCETPredictorService:
                 "eligible": [],
                 "stretch": [],
                 "all_offered_count": all_offered_count,
-                "course_in_model": course_name in self.bundle.model_courses,
+                "course_in_model": self._is_course_in_model(course_name, category),
             }
 
-        # Build DataFrame with exact column names expected by kcet_preprocessor.pkl
-        input_df = pd.DataFrame(
-            [
-                {
-                    "college_code": r["college_code"],
-                    "course_name": course_name,
-                    "category": category,
-                }
-                for r in rows
-            ],
-            columns=list(self.bundle.preprocessor.feature_names_in_),
+        predicted_ranks = self._predict_cutoffs(
+            [(r["college_code"], course_name, category) for r in rows],
+            category,
         )
-
-        X_encoded = self.bundle.preprocessor.transform(input_df)
-        predicted_ranks = self.bundle.model.predict(X_encoded)
 
         eligible: list[dict] = []
         stretch: list[dict] = []
@@ -261,6 +353,15 @@ class KCETPredictorService:
         for r, pred in zip(rows, predicted_ranks):
             pred_rank = round(float(pred), 1)
             actual_rank = float(r["actual_cutoff"]) if r["actual_cutoff"] is not None else None
+            reference_cutoff = None
+            reference_category = ""
+            if actual_rank is None:
+                if category in self.bundle.hk_categories and r["ref_gmh_cutoff"] is not None:
+                    reference_cutoff = float(r["ref_gmh_cutoff"])
+                    reference_category = "GMH"
+                elif r["ref_gm_cutoff"] is not None:
+                    reference_cutoff = float(r["ref_gm_cutoff"])
+                    reference_category = "GM"
 
             # Classify suitability against the student's KCET rank
             if pred_rank >= student_rank * 1.15:
@@ -286,6 +387,8 @@ class KCETPredictorService:
                 "category": category,
                 "predicted_cutoff": pred_rank,
                 "actual_cutoff": actual_rank,
+                "reference_cutoff": reference_cutoff,
+                "reference_category": reference_category,
                 "chance": item_chance,
                 "rank_margin": round(pred_rank - student_rank, 1),
             }
@@ -322,7 +425,11 @@ class KCETPredictorService:
             eligible.sort(key=lambda x: x["college_code"])
         else:
             eligible.sort(
-                key=lambda x: (chance_order.get(x["chance"], 2), x["predicted_cutoff"])
+                key=lambda x: (
+                    chance_order.get(x["chance"], 2),
+                    0 if x["actual_cutoff"] is not None else 1,
+                    x["predicted_cutoff"],
+                )
             )
         stretch.sort(key=lambda x: abs(x["rank_margin"]))
 
@@ -330,7 +437,7 @@ class KCETPredictorService:
             "eligible": eligible,
             "stretch": stretch,
             "all_offered_count": all_offered_count,
-            "course_in_model": course_name in self.bundle.model_courses,
+            "course_in_model": self._is_course_in_model(course_name, category),
         }
 
     def get_college_details(
@@ -375,28 +482,22 @@ class KCETPredictorService:
                 ).fetchall()
                 category_cutoffs = [dict(r) for r in rows]
 
-        # Run RF predictions for all offered courses in the selected category (or GM if none chosen)
+        # Run predictions for all offered courses in the selected category (or GM if none chosen)
         eval_category = selected_category if selected_category in self.bundle.categories else "GM"
         course_predictions: dict[str, float] = {}
         if offered_courses:
-            df = pd.DataFrame(
-                [
-                    {
-                        "college_code": college_code,
-                        "course_name": cname,
-                        "category": eval_category,
-                    }
-                    for cname in offered_courses
-                ],
-                columns=list(self.bundle.preprocessor.feature_names_in_),
+            preds = self._predict_cutoffs(
+                [(college_code, cname, eval_category) for cname in offered_courses],
+                eval_category,
             )
-            preds = self.bundle.model.predict(self.bundle.preprocessor.transform(df))
             for cname, p in zip(offered_courses, preds):
                 course_predictions[cname] = round(float(p), 1)
 
         actual_map = {item["course_name"]: item["cutoff_rank"] for item in category_cutoffs}
-        if not actual_map:
-            with self._connect() as conn:
+        ref_gmh_map: dict[str, float] = {}
+        ref_gm_map: dict[str, float] = {}
+        with self._connect() as conn:
+            if not actual_map:
                 rows = conn.execute(
                     """
                     SELECT course_name, cutoff_rank
@@ -406,16 +507,38 @@ class KCETPredictorService:
                     (college_code, eval_category),
                 ).fetchall()
                 actual_map = {r["course_name"]: float(r["cutoff_rank"]) for r in rows}
+            for cat_key, target_map in (("GMH", ref_gmh_map), ("GM", ref_gm_map)):
+                ref_rows = conn.execute(
+                    """
+                    SELECT course_name, cutoff_rank
+                    FROM cutoffs
+                    WHERE college_code = ? AND category = ?
+                    """,
+                    (college_code, cat_key),
+                ).fetchall()
+                for r in ref_rows:
+                    target_map[r["course_name"]] = float(r["cutoff_rank"])
 
         branch_rows = []
         for cname in offered_courses:
             pred_val = course_predictions.get(cname)
             actual_val = actual_map.get(cname)
+            ref_val = None
+            ref_cat = ""
+            if actual_val is None:
+                if eval_category in self.bundle.hk_categories and cname in ref_gmh_map:
+                    ref_val = ref_gmh_map[cname]
+                    ref_cat = "GMH"
+                elif cname in ref_gm_map:
+                    ref_val = ref_gm_map[cname]
+                    ref_cat = "GM"
             branch_rows.append(
                 {
                     "course_name": cname,
                     "predicted_cutoff": pred_val,
                     "actual_cutoff": actual_val,
+                    "reference_cutoff": ref_val,
+                    "reference_category": ref_cat,
                     "is_selected": cname == selected_course,
                 }
             )

@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v='20261216_kea2') }}">
 </head>
 <body>
     <header class="site-header">
@@ -34,12 +34,12 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <p>Powered by your pre-trained Random Forest model and verified KEA/VTU engineering college data.</p>
+            <p>Powered by pre-trained 2025–26 ROK &amp; Hyderabad-Karnataka (HK) ML models and verified KEA/VTU engineering college data.</p>
             <p class="footer-note">Predictions are estimates based on historical cutoff trends; always verify final allotments on the official KEA portal.</p>
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js', v='20261216_kea2') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

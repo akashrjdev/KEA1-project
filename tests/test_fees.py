@@ -601,7 +601,7 @@ def test_production_database_only_contains_source_backed_fee_records():
     with sqlite3.connect(predictor.db_path) as conn:
         assert conn.execute(
             "SELECT COUNT(*) FROM college_course_fees"
-        ).fetchone()[0] == 114
+        ).fetchone()[0] == 101
         assert conn.execute(
             """
             SELECT college_code, COUNT(*)
@@ -609,7 +609,7 @@ def test_production_database_only_contains_source_backed_fee_records():
             GROUP BY college_code
             ORDER BY college_code
             """
-        ).fetchall() == [("E235", 72), ("E274", 42)]
+        ).fetchall() == [("E235", 66), ("E274", 35)]
         assert conn.execute(
             """
             SELECT COUNT(*)

@@ -22,24 +22,30 @@ def client():
 
 
 def test_original_files_exist_and_intact():
-    zip_path = ROOT_DIR / "KCET_Trained_Model.zip"
-    csv_path = ROOT_DIR / "kcet_2026_cleaned_cutoff_dataset(1).csv"
-    assert zip_path.exists()
-    assert csv_path.exists()
-    assert zip_path.stat().st_size == 58080282
-    assert csv_path.stat().st_size == 3444248
+    rok_path = ROOT_DIR / "ugcet_2025_rest_of_karnataka_cutoff_dataset.xlsx"
+    hk_path = ROOT_DIR / "ugcet_2025_kalyana_karnataka_cutoff_dataset (2).xlsx"
+    assert rok_path.exists()
+    assert hk_path.exists()
+    assert rok_path.stat().st_size == 420436
+    assert hk_path.stat().st_size == 126092
 
 
 def test_model_bundle_loaded_readonly():
     bundle = predictor.bundle
     assert list(bundle.preprocessor.feature_names_in_) == [
-        "college_code",
-        "course_name",
-        "category",
+        "College Code",
+        "Course",
+        "Category",
     ]
-    assert len(bundle.categories) == 33
-    assert len(bundle.model_colleges) == 242
-    assert len(bundle.model_courses) == 147
+    assert list(bundle.hk_preprocessor.feature_names_in_) == [
+        "College Code",
+        "Course",
+        "Category",
+    ]
+    assert len(bundle.categories) == 49
+    assert len(bundle.hk_categories) == 25
+    assert len(bundle.model_colleges) == 228
+    assert len(bundle.model_courses) >= 137
     assert pytest.approx(bundle.metrics["R2 Score"], rel=1e-4) == 0.7550977985930423
 
 
@@ -64,7 +70,8 @@ def test_home_page(client):
     assert 'name="category"' in html
     assert 'name="course_name"' in html
     assert "Predict Suitable Colleges" in html
-    assert "75.51%" in html
+    assert "metrics-section" not in html
+    assert "75.51%" not in html
     assert "kcetChatbot" not in html
     assert "chatbot.js" not in html
     assert "/api/chat/" not in html
@@ -392,7 +399,7 @@ def test_cutoff_data_api_does_not_invent_missing_categories_or_years(client):
     )
     assert resp.status_code == 200
     data = resp.get_json()
-    assert data["category_cutoffs"] == [{"category": "GM", "cutoff_rank": 281613.0}]
+    assert data["category_cutoffs"] == [{"category": "GM", "cutoff_rank": 233180.5}]
     assert data["available_years"] == []
     assert data["yearly_cutoffs"] == []
 
@@ -410,10 +417,10 @@ def test_cutoff_data_api_rejects_missing_or_unoffered_course(client):
 
 
 def test_college_detail_unverified_fields_stay_empty(client):
-    resp = client.get("/college/E322")
+    resp = client.get("/college/E036")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
-    assert "KCET Code: E322" in html
+    assert "KCET Code: E036" in html
     assert "Not verified" in html
 
 
@@ -433,10 +440,11 @@ def test_colleges_directory(client):
 @pytest.mark.parametrize(
     "rank,category,course",
     [
-        ("5000", "GM", "COMPUTER SCIENCE AND ENGINEERING"),
+        ("10000", "GM", "COMPUTER SCIENCE AND ENGINEERING"),
         ("15000", "GM", "COMPUTER SCIENCE AND ENGINEERING"),
+        ("15000", "GMH", "COMPUTER SCIENCE AND ENGINEERING"),
         ("45000", "2AG", "ELECTRONICS AND COMMUNICATION ENGG"),
-        ("120000", "S1G", "CIVIL ENGINEERING"),
+        ("120000", "GMH", "CIVIL ENGINEERING"),
     ],
 )
 def test_predict_order_safe_then_likely_and_hides_stretch(client, rank, category, course):
@@ -473,9 +481,9 @@ def test_predict_order_safe_then_likely_and_hides_stretch(client, rank, category
 def test_database_records_preserved():
     db_path = ROOT_DIR / "db" / "kcet_colleges.db"
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("SELECT COUNT(*) FROM colleges").fetchone()[0] == 242
-        assert conn.execute("SELECT COUNT(*) FROM college_courses").fetchone()[0] == 1665
-        assert conn.execute("SELECT COUNT(*) FROM cutoffs").fetchone()[0] == 20978
+        assert conn.execute("SELECT COUNT(*) FROM colleges").fetchone()[0] == 228
+        assert conn.execute("SELECT COUNT(*) FROM college_courses").fetchone()[0] == 1527
+        assert conn.execute("SELECT COUNT(*) FROM cutoffs").fetchone()[0] == 18284
         cols = {r[1] for r in conn.execute("PRAGMA table_info(colleges)").fetchall()}
         assert "college_type" not in cols
         assert "is_autonomous" not in cols
@@ -576,7 +584,6 @@ def test_college_type_filtering_preserves_safe_and_likely_order():
         ("E005", "https://rvce.edu.in/", "www.rvce.edu.in"),
         ("E041", "https://www.pdacek.ac.in/", "pdaengg.com"),
         ("E121", "https://vcetputtur.ac.in/", "www.vcetputtur.ac.in"),
-        ("E322", "https://cmnit.edu.in/", ""),
     ],
 )
 def test_corrected_official_websites_open_in_new_tab(client, code, expected_url, forbidden_url):
